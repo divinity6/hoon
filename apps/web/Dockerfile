@@ -30,6 +30,8 @@ WORKDIR /app
 # deps 스테이지에서 설치한 node_modules 가져오기
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/web/node_modules ./apps/web/node_modules
+# packages/config의 devDependencies(@playwright/test 등) 타입 체크를 위해 복사
+COPY --from=deps /app/packages/config/node_modules ./packages/config/node_modules
 
 # 전체 소스 복사 후 빌드
 # output: 'standalone' 설정으로 apps/web/.next/standalone 에 실행 파일 생성

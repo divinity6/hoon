@@ -1,0 +1,68 @@
+name: Deploy to EC2
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      # apps 디렉토리 변경 시에만 실행
+      - 'apps/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      # AWS OIDC 인증에 필요
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # GitHub Actions → AWS 인증 (OIDC)
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-northeast-2
+
+      # ECR 로그인 (docker push 하려면 인증 필요)
+      - name: Login to ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # Docker 이미지 빌드 후 ECR에 push
+      # - context: 루트(.) → Dockerfile이 packages/** 참조하기 때문
+      # - file: apps/web/Dockerfile 위치 명시
+      - name: Build and push Docker image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build \
+            -t $ECR_REGISTRY/mummu-service-prod:$IMAGE_TAG \
+            -t $ECR_REGISTRY/mummu-service-prod:latest \
+            -f apps/web/Dockerfile \
+            .
+          docker push $ECR_REGISTRY/mummu-service-prod:$IMAGE_TAG
+          docker push $ECR_REGISTRY/mummu-service-prod:latest
+
+      # EC2에 SSH 접속해서 최신 이미지로 컨테이너 재시작
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ec2-user
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            # ECR 로그인
+            aws ecr get-login-password --region ap-northeast-2 | \
+              docker login --username AWS --password-stdin \
+              730307442323.dkr.ecr.ap-northeast-2.amazonaws.com
+
+            # 최신 이미지 pull 후 컨테이너 재시작
+            cd ~/app
+            docker-compose pull
+            docker-compose up -d

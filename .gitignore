@@ -10,6 +10,9 @@ out
 # turbo
 .turbo
 
+# typescript build cache
+*.tsbuildinfo
+
 # env
 .env
 .env.local
@@ -18,6 +21,10 @@ out
 # misc
 .DS_Store
 *.pem
+
+# playwright
+playwright-report
+test-results
 
 # debug
 npm-debug.log*

@@ -1,0 +1,63 @@
+name: Publish Packages to CodeArtifact
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      # packages 디렉토리 변경 시에만 실행
+      - 'packages/**'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    permissions:
+      # AWS OIDC 인증에 필요
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm --filter './packages/**' build
+
+      # GitHub Actions → AWS 인증 (액세스 키 없이 OIDC로 안전하게 인증)
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      # CodeArtifact 인증 토큰 발급 후 pnpm 레지스트리로 설정
+      - name: Authenticate to CodeArtifact
+        run: |
+          CODEARTIFACT_TOKEN=$(aws codeartifact get-authorization-token \
+            --domain mummu \
+            --domain-owner 730307442323 \
+            --region us-east-1 \
+            --query authorizationToken \
+            --output text)
+
+          pnpm config set \
+            //mummu-730307442323.d.codeartifact.us-east-1.amazonaws.com/npm/mummu-npm/:_authToken \
+            $CODEARTIFACT_TOKEN
+
+      - name: Publish packages
+        run: pnpm --filter './packages/**' publish --no-git-checks

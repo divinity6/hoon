@@ -6,8 +6,13 @@
     "./tsconfig/base": "./tsconfig/base.json",
     "./tsconfig/nextjs": "./tsconfig/nextjs.json",
     "./tsconfig/react-library": "./tsconfig/react-library.json",
+    "./tsconfig/library": "./tsconfig/library.json",
     "./tailwind": "./tailwind/index.css",
-    "./eslint": "./eslint/index.js"
+    "./eslint": "./eslint/index.js",
+    "./playwright": "./playwright/index.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2"
   },
   "dependencies": {
     "@typescript-eslint/eslint-plugin": "^7.0.0",

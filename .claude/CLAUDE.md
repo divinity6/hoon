@@ -42,9 +42,9 @@ packages/config   → @hoon/config (tsconfig, eslint, tailwind CSS 공유)
 - `packages/ui` 소스 스캔: `@source "../../packages/ui/src"` in globals.css
 
 ### tsconfig extends
-- 상대경로 사용: `"extends": "../../packages/config/tsconfig/nextjs.json"`
-- 패키지명으로 참조 시 Turbopack에서 워크스페이스 패키지를 해석 못하는 버그 있음
-- `.json` 확장자 포함해서 쓸 것 (tsup의 `load-tsconfig`는 확장자 자동 추가 안 함)
+- 패키지명으로 참조: `"extends": "@hoon/config/tsconfig/nextjs"` (Next.js 16에서 Turbopack 버그 해결됨)
+- `packages/ui`, `packages/utils` 내부에서는 상대경로 유지: `"extends": "../../packages/config/tsconfig/react-library.json"`
+- tsup용 tsconfig는 `.json` 확장자 포함해서 쓸 것 (tsup의 `load-tsconfig`는 확장자 자동 추가 안 함)
 
 ### CVA (class-variance-authority)
 - 버전 `0.6.x` 고정 (0.7.x는 shadcn/ui 스타일 코드와 타입 호환 안 됨)

@@ -1,10 +1,6 @@
 {
-  "extends": "../../packages/config/tsconfig/base.json",
+  "extends": "@hoon/config/tsconfig/library",
   "compilerOptions": {
-    "target": "ES2017",
-    "lib": ["esnext"],
-    "module": "esnext",
-    "moduleResolution": "bundler",
     "outDir": "dist"
   },
   "include": ["src"],

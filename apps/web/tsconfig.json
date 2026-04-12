@@ -1,5 +1,5 @@
 {
-  "extends": "../../packages/config/tsconfig/nextjs.json",
+  "extends": "@hoon/config/tsconfig/nextjs",
   "compilerOptions": {
     "noEmit": true,
     "jsx": "preserve",

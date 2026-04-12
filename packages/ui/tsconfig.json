@@ -1,5 +1,5 @@
 {
-  "extends": "../../packages/config/tsconfig/react-library.json",
+  "extends": "@hoon/config/tsconfig/react-library",
   "compilerOptions": {
     "outDir": "dist"
   },

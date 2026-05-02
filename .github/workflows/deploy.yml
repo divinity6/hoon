@@ -8,6 +8,11 @@ on:
       # apps 디렉토리 변경 시에만 실행
       - 'apps/**'
 
+concurrency:
+  group: deploy
+  # 진행 중인 배포 취소하고 최신 커밋만 배포
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest

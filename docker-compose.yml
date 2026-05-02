@@ -5,9 +5,9 @@ services:
     image: 730307442323.dkr.ecr.ap-northeast-2.amazonaws.com/mummu-service-prod:latest
     # docker ps 에서 보이는 컨테이너 이름
     container_name: mummu-web
-    # 호스트(EC2) 3000번 포트 → 컨테이너 3000번 포트로 연결
+    # 호스트(EC2) 80번 포트 → 컨테이너 3000번 포트로 연결
     ports:
-      - "3000:3000"
+      - "80:3000"
     environment:
       - NODE_ENV=production
     # EC2 재부팅 시 컨테이너 자동 재시작 (수동으로 stop한 경우는 재시작 안 함)

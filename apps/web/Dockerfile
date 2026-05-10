@@ -46,6 +46,9 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
+# pm2 전역 설치 (Node.js 프로세스 클러스터 관리)
+RUN npm install -g pm2
+
 # 보안을 위해 root 대신 별도 유저로 실행
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
@@ -63,4 +66,5 @@ EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-CMD ["node", "apps/web/server.js"]
+# cluster 모드로 CPU 코어 수만큼 Node.js 프로세스 실행
+CMD ["pm2-runtime", "start", "apps/web/server.js", "-i", "max"]

@@ -3,16 +3,21 @@
 ## 아키텍처
 
 ```
-Route 53 (DNS)
+사용자 (HTTPS)
     ↓
-CloudFront (CDN + 정적 assets 캐싱)
+Route 53 (mum-mu.com → CloudFront 별칭 A 레코드)
     ↓
-EC2 t3.small (Docker 컨테이너 실행)
+CloudFront (CDN + 캐싱, TLS 종료)
+    ↓ HTTP (80)
+EC2 t2.micro - ec2.mum-mu.com (Docker 컨테이너 실행)
     ↓
 ECR (Docker 이미지 저장소)
 
 CodeArtifact (@hoon/ui, @hoon/utils npm 레지스트리)
+ACM (mum-mu.com + *.mum-mu.com 와일드카드 인증서, us-east-1)
 ```
+
+> CloudFront ↔ EC2 구간은 HTTP로 통신. 사용자 ↔ CloudFront 구간은 HTTPS.
 
 ---
 
@@ -20,11 +25,20 @@ CodeArtifact (@hoon/ui, @hoon/utils npm 레지스트리)
 
 | 서비스 | 용도 | 예상 비용 |
 |--------|------|-----------|
-| EC2 t3.small | Docker 컨테이너 실행 | ~$15/월 |
+| EC2 t2.micro | Docker 컨테이너 실행 | ~$10/월 |
 | ECR | Docker 이미지 저장소 | ~$1/월 |
 | CodeArtifact | npm 레지스트리 | ~$1/월 |
-| CloudFront | CDN + 정적 assets 캐싱 | 무료티어 |
+| CloudFront | CDN + TLS 종료 | Pay-as-you-go (트래픽 없으면 거의 무료) |
 | Route 53 | DNS | ~$1/월 |
+| ACM | SSL/TLS 인증서 | 무료 |
+
+### CloudFront 리소스
+| 항목 | 값 |
+|------|---|
+| 배포 ID | E5UQ18FPDEGMT |
+| CloudFront 도메인 | d2nztv84gcfi8y.cloudfront.net |
+| 오리진 | ec2.mum-mu.com (HTTP 80) |
+| 인증서 | mum-mu.com + *.mum-mu.com |
 
 ---
 
@@ -41,7 +55,7 @@ GitHub Actions (packages-publish.yml) 트리거
     ↓
 pnpm install
     ↓
-pnpm build --filter=@hoon/ui --filter=@hoon/utils
+pnpm --filter './packages/**' build
     ↓
 AWS CodeArtifact에 퍼블리시
 ```
@@ -55,7 +69,7 @@ PR → main 머지
     ↓
 GitHub Actions (deploy.yml) 트리거
     ↓
-pnpm install (CodeArtifact에서 @hoon/ui, @hoon/utils 참조)
+pnpm install (workspace:* 로 @hoon/ui, @hoon/utils 로컬 참조)
     ↓
 Docker 빌드 (multi-stage, standalone)
     ↓
@@ -70,12 +84,21 @@ docker-compose up -d
 
 ---
 
+## Route 53 레코드
+
+| 레코드 | 유형 | 값 |
+|--------|------|----|
+| mum-mu.com | A (별칭) | d2nztv84gcfi8y.cloudfront.net |
+| ec2.mum-mu.com | A | 43.202.50.14 |
+
+---
+
 ## 파일 구조
 
 ```
 /
-├── docker-compose.yml                    ← 로컬 개발 + EC2 실행용
-├── DEPLOYMENT.md                         ← 이 파일
+├── docker-compose.yml                    ← EC2 실행용 (로컬은 pnpm dev 사용)
+├── docs/DEPLOYMENT.md                    ← 이 파일
 ├── apps/
 │   └── web/
 │       └── Dockerfile                    ← multi-stage 빌드
@@ -98,22 +121,12 @@ const nextConfig: NextConfig = {
 }
 ```
 
-### `packages/ui/package.json`
+### `packages/ui/package.json`, `packages/utils/package.json`
 
 ```json
 {
   "publishConfig": {
-    "registry": "https://{domain}-{account}.d.codeartifact.{region}.amazonaws.com/npm/{repository}/"
-  }
-}
-```
-
-### `packages/utils/package.json`
-
-```json
-{
-  "publishConfig": {
-    "registry": "https://{domain}-{account}.d.codeartifact.{region}.amazonaws.com/npm/{repository}/"
+    "registry": "https://mummu-730307442323.d.codeartifact.us-east-1.amazonaws.com/npm/mummu-npm/"
   }
 }
 ```
@@ -154,6 +167,20 @@ sudo yum install -y awscli
 
 ---
 
+## 보안 그룹 설정
+
+EC2 보안 그룹(`mummu-service-prod-sg`) 인바운드 규칙:
+
+| 유형 | 포트 | 소스 | 설명 |
+|------|------|------|------|
+| SSH | 22 | 0.0.0.0/0 | GitHub Actions 배포용 |
+| HTTPS | 443 | 0.0.0.0/0 | (현재 미사용, 추후 검토) |
+| HTTP | 80 | pl-22a6434b (CloudFront) | CloudFront에서만 접근 허용 |
+
+> `pl-22a6434b` = `com.amazonaws.global.cloudfront.origin-facing` (AWS 관리형 접두사 목록)
+
+---
+
 ## 트래픽 증가 시 마이그레이션 플랜
 
 현재 구조에서 트래픽이 크게 증가할 경우:
@@ -167,3 +194,21 @@ ECS Fargate + ALB (Auto Scaling)
 ```
 
 docker-compose.yml과 Dockerfile은 그대로 재사용 가능.
+
+---
+
+## 패키지 CDN 서빙 전환 계획
+
+현재 `@hoon/ui`, `@hoon/utils` 는 Next.js 빌드 시 번들링되어 포함됨.
+
+향후 서비스가 확장될 경우 아래 방식으로 전환 가능:
+
+1. 패키지를 기능별로 분리 (`@hoon/ui/button`, `@hoon/ui/input` 등)
+2. 각 패키지를 UMD 번들로 빌드
+3. S3 + CloudFront로 CDN 서빙
+4. 여러 서비스에서 동일한 CDN URL로 공유 → 브라우저 캐시 재사용
+
+**현재 번들링 방식을 유지하는 이유:**
+- 서비스가 `apps/web` 하나라 CDN 캐시 재사용 이점 없음
+- 트리쉐이킹이 번들링 방식보다 불리함
+- 패키지 분리 작업이 선행되어야 함

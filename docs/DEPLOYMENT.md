@@ -89,7 +89,7 @@ docker-compose up -d
 | 레코드 | 유형 | 값 |
 |--------|------|----|
 | mum-mu.com | A (별칭) | d2nztv84gcfi8y.cloudfront.net |
-| ec2.mum-mu.com | A | 43.202.50.14 |
+| ec2.mum-mu.com | A | EC2_HOST (탄력적 IP 고정) |
 
 ---
 
@@ -164,6 +164,20 @@ sudo chmod +x /usr/local/bin/docker-compose
 # AWS CLI 설치 (ECR 로그인용)
 sudo yum install -y awscli
 ```
+
+---
+
+## 탄력적 IP
+
+EC2 재시작 시 퍼블릭 IP 변경을 방지하기 위해 탄력적 IP 사용.
+
+| 항목 | 값 |
+|------|---|
+| 탄력적 IP | EC2_HOST |
+| 연결된 인스턴스 | mummu-service-prod (i-0a03cf6f7296ba246) |
+| 할당 ID | eipalloc-0da09c2d7d7f55781 |
+
+> EC2가 실행 중인 동안은 탄력적 IP 무료. 중지 시 과금됨.
 
 ---
 

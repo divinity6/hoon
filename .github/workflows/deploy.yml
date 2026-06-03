@@ -49,7 +49,7 @@ jobs:
           docker build \
             -t $ECR_REGISTRY/mummu-service-prod:$IMAGE_TAG \
             -t $ECR_REGISTRY/mummu-service-prod:latest \
-            -f apps/web/Dockerfile \
+            -f apps/mum-mu/Dockerfile \
             .
           docker push $ECR_REGISTRY/mummu-service-prod:$IMAGE_TAG
           docker push $ECR_REGISTRY/mummu-service-prod:latest

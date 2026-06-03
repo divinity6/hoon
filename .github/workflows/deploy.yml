@@ -2,8 +2,9 @@ name: Deploy to EC2
 
 on:
   push:
+    # release/* 브랜치 push 시 자동 배포 (예: release/mum-mu_v1.0.0)
     branches:
-      - main
+      - 'release/**'
     paths:
       # apps 디렉토리 변경 시에만 실행
       - 'apps/**'
@@ -12,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       branch:
-        description: '배포할 브랜치'
+        description: '배포할 브랜치 (예: release/mum-mu_v1.0.0)'
         required: true
-        default: 'main'
+        default: 'develop'
 
 concurrency:
   group: deploy

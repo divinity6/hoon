@@ -25,11 +25,12 @@
 - airbnb 스타일 규칙 적용 (대부분 off, 주요 규칙만 활성)
 - prettier: `.prettierrc` 기준 (`singleQuote: false`, `semi: true`, `printWidth: 100`)
 - PostToolUse 훅: `.ts|tsx|js|jsx|mjs|mts` 수정 시 prettier → eslint 자동 실행 (`settings.local.json`)
+- PreCompact 훅: 컨텍스트 압축 직전 알림 + 관련 문서 자동 업데이트 (`settings.local.json`)
 
 ## packages/aws
 - `@hoon/aws` — AWS SDK 유틸 패키지 (private)
 - `invalidateCloudFrontCache(distributionId, paths)` — CloudFront 캐시 무효화
-- IntelliJ에서 타입 에러 표시될 수 있으나 `tsc --noEmit` 통과 (IDE false positive)
+- tsconfig: `moduleResolution: "node16"`, `module: "node16"` (AWS SDK 타입 호환)
 - Dockerfile에 `packages/aws/package.json` COPY 추가 완료
 
 ## CVA (class-variance-authority)

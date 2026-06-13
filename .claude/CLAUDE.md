@@ -27,6 +27,10 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
 - `apps/<앱명>/.claude/CLAUDE.md` 작성
 - Dockerfile에 필요한 packages 복사 라인 추가
 
+## 코드 작성 규칙
+- TypeScript `any` 사용 금지
+- 답변은 항상 한국어로
+
 ## 작업 규칙
 - 특정 패키지 작업 전 해당 패키지의 `.claude/CLAUDE.md` 먼저 읽을 것
 - AWS/인프라 작업 전 `.claude/docs/infra.md` 먼저 읽을 것

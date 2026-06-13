@@ -13,8 +13,7 @@ AWS SDK 유틸 패키지. CloudFront, S3, SES 등 AWS 서비스 관련 유틸 �
 3. `package.json` dependencies에 SDK 패키지 추가
 
 ## 주의사항
-- IntelliJ에서 AWS SDK 타입 에러 표시될 수 있으나 `tsc --noEmit` 통과 (IDE false positive)
-- tsconfig: `library.json` 사용 (react-library 아님)
+- tsconfig: `moduleResolution: "node16"`, `module: "node16"` 명시 (AWS SDK 타입 호환용)
 - `private: true` — CodeArtifact publish 대상 아님
 
 ## 빌드

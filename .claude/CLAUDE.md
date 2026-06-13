@@ -21,6 +21,12 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
     [chore][config] tsconfig 설정 업데이트
 ```
 
+## 앱 추가 시 체크리스트
+- `apps/<앱명>/` 생성
+- `.github/workflows/deploy-<앱명>.yml` 추가 (`release/<앱명>/**` 트리거)
+- `apps/<앱명>/.claude/CLAUDE.md` 작성
+- Dockerfile에 필요한 packages 복사 라인 추가
+
 ## 작업 규칙
 - 특정 패키지 작업 전 해당 패키지의 `.claude/CLAUDE.md` 먼저 읽을 것
 - AWS/인프라 작업 전 `.claude/docs/infra.md` 먼저 읽을 것

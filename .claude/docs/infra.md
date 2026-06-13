@@ -10,7 +10,6 @@
 - `develop` — 개발 통합 브랜치
 - `release/mum-mu/vX.X.X` — mum-mu 배포용 브랜치 (push 시 자동 배포 트리거)
 - `main` — 안정 코드 보관 (직접 배포 안 함)
-- 앱 추가 시: `release/<앱명>/vX.X.X` 브랜치 + `deploy-<앱명>.yml` 추가
 
 ## GitHub Actions
 - `deploy-mum-mu.yml` — `release/mum-mu/**` push 또는 수동 실행(workflow_dispatch) 시 트리거

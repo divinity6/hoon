@@ -7,14 +7,17 @@
 
 ## 브랜치 전략
 - `feature/*` — 기능 개발
-- `release/mum-mu_vX.X.X` — 배포용 브랜치 (push 시 자동 배포 트리거)
+- `develop` — 개발 통합 브랜치
+- `release/mum-mu/vX.X.X` — mum-mu 배포용 브랜치 (push 시 자동 배포 트리거)
 - `main` — 안정 코드 보관 (직접 배포 안 함)
+- 앱 추가 시: `release/<앱명>/vX.X.X` 브랜치 + `deploy-<앱명>.yml` 추가
 
 ## GitHub Actions
-- `deploy.yml` — `release/**` push 또는 수동 실행(workflow_dispatch) 시 트리거
+- `deploy-mum-mu.yml` — `release/mum-mu/**` push 또는 수동 실행(workflow_dispatch) 시 트리거
   - Docker 빌드 → ECR push → CloudFront 캐시 무효화 → EC2 배포
   - concurrency: cancel-in-progress true (진행 중 배포 취소, 최신만 배포)
 - `packages-publish.yml` — `packages/**` 변경 시 CodeArtifact publish
+- IAM `mummu-github-actions-role` — `release/*` 와일드카드로 모든 앱 배포 커버
 
 ## ECR 이미지 태그 전략
 - commit SHA + latest 두 가지 태그 병행

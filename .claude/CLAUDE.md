@@ -1,7 +1,7 @@
-# CLAUDE.md — 포트폴리오 프로젝트 컨텍스트
+# CLAUDE.md — 모노레포 프로젝트 컨텍스트
 
 ## 프로젝트 개요
-pnpm + Turborepo 기반 모노레포 포트폴리오. Next.js 16 App Router + TypeScript + Tailwind CSS v4.
+pnpm + Turborepo 기반 모노레포 프로젝트. Next.js 16 App Router + TypeScript + Tailwind CSS v4.
 서비스 도메인: https://mum-mu.com
 
 ## 패키지 구조
@@ -23,7 +23,10 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
 
 ## 작업 규칙
 - 특정 패키지 작업 전 해당 패키지의 `.claude/CLAUDE.md` 먼저 읽을 것
-- 코드 파악 요청 시 관련 패키지 문서부터 확인 후 진행
+- AWS/인프라 작업 전 `.claude/docs/infra.md` 먼저 읽을 것
+- 배포 관련 작업 전 `.claude/docs/infra.md` + `.github/workflows/deploy-<앱명>.yml` 확인
+- 배포 전 Docker 빌드 + 컨테이너 실행 확인 후 진행 (`docker build` → `docker run` → 접속 확인)
+- 코드 파악 요청 시 관련 패키지/인프라 문서부터 확인 후 진행
 
 ## 문서 목차
 
@@ -34,10 +37,11 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
 | [.claude/docs/infra.md](.claude/docs/infra.md) | AWS 구조, EC2 구성, 브랜치 전략, 배포 파이프라인 |
 | [.claude/docs/decisions.md](.claude/docs/decisions.md) | 추후 검토가 필요한 미결정 사항 목록 |
 
-### 패키지별 문서
+### 앱/패키지별 문서
 
-| 패키지 | 문서 |
+| | 문서 |
 |--------|------|
+| @hoon/mum-mu | [apps/mum-mu/.claude/CLAUDE.md](../apps/mum-mu/.claude/CLAUDE.md) |
 | @hoon/ui | [packages/ui/.claude/CLAUDE.md](../packages/ui/.claude/CLAUDE.md) |
 | @hoon/utils | [packages/utils/.claude/CLAUDE.md](../packages/utils/.claude/CLAUDE.md) |
 | @hoon/config | [packages/config/.claude/CLAUDE.md](../packages/config/.claude/CLAUDE.md) |

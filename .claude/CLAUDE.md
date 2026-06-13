@@ -6,7 +6,7 @@ pnpm + Turborepo 기반 모노레포 프로젝트. Next.js 16 App Router + TypeS
 
 ## 패키지 구조
 ```
-apps/mum-mu       → @hoon/mum-mu-frontend (Next.js 16, React 19)
+apps/mum-mu-frontend → @hoon/mum-mu-frontend (Next.js 16, React 19)
 packages/ui       → @hoon/ui (공유 React 컴포넌트, shadcn 스타일)
 packages/utils    → @hoon/utils (cn, formatDate 등 순수 TS 유틸)
 packages/config   → @hoon/config (tsconfig, eslint, tailwind CSS 공유)

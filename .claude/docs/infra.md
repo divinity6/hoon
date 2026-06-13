@@ -8,11 +8,11 @@
 ## 브랜치 전략
 - `feature/*` — 기능 개발
 - `develop` — 개발 통합 브랜치
-- `release/mum-mu/vX.X.X` — mum-mu 배포용 브랜치 (push 시 자동 배포 트리거)
+- `release/mum-mu-frontend/vX.X.X` — mum-mu 배포용 브랜치 (push 시 자동 배포 트리거)
 - `main` — 안정 코드 보관 (직접 배포 안 함)
 
 ## GitHub Actions
-- `deploy-mum-mu.yml` — `release/mum-mu/**` push 또는 수동 실행(workflow_dispatch) 시 트리거
+- `deploy-mum-mu-frontend.yml` — `release/mum-mu-frontend/**` push 또는 수동 실행(workflow_dispatch) 시 트리거
   - paths 조건 없음 (브랜치 push만으로 트리거)
   - Docker 빌드 → ECR push → CloudFront 캐시 무효화 → EC2 배포
   - concurrency: cancel-in-progress true (진행 중 배포 취소, 최신만 배포)

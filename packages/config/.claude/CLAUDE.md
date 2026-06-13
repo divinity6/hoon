@@ -6,7 +6,7 @@
 
 ### tsconfig
 - `@hoon/config/tsconfig/base` — strict, skipLibCheck 등 공통 옵션
-- `@hoon/config/tsconfig/nextjs` — Next.js용 (apps/mum-mu에서 사용)
+- `@hoon/config/tsconfig/nextjs` — Next.js용 (apps/mum-mu-frontend에서 사용)
 - `@hoon/config/tsconfig/react-library` — React 컴포넌트 패키지용
 - `@hoon/config/tsconfig/library` — 순수 TS 패키지용 (React 없음, packages/aws에서 사용)
 

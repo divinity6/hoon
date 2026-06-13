@@ -18,6 +18,7 @@ COPY apps/mum-mu/package.json ./apps/mum-mu/
 COPY packages/ui/package.json ./packages/ui/
 COPY packages/utils/package.json ./packages/utils/
 COPY packages/config/package.json ./packages/config/
+COPY packages/aws/package.json ./packages/aws/
 
 RUN pnpm install --frozen-lockfile
 

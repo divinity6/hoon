@@ -2,7 +2,7 @@ name: Deploy to EC2
 
 on:
   push:
-    # release/mum-mu/* 브랜치 push 시 자동 배포 (예: release/mum-mu-frontend/v1.0.0)
+    # release/mum-mu-frontend/* 브랜치 push 시 자동 배포 (예: release/mum-mu-frontend/v1.0.0)
     branches:
       - 'release/mum-mu-frontend/**'
   # GitHub Actions 페이지에서 수동으로 배포 실행할 때 사용

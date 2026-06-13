@@ -1,4 +1,4 @@
-# @hoon/mum-mu
+# @hoon/mum-mu-frontend
 
 포트폴리오 메인 앱. Next.js 16 App Router + TypeScript + Tailwind CSS v4.
 

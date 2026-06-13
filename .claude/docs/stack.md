@@ -5,11 +5,11 @@
 - Tailwind CSS v4 (CSS 기반 설정, tailwind.config.ts 없음)
 - shadcn/ui 스타일 컴포넌트 (Radix UI + CVA 0.6.x + cn)
 - 상태관리: Zustand 5
-- 빌드: tsup (packages), Turbopack (apps/mum-mu dev)
+- 빌드: tsup (packages), Turbopack (apps/mum-mu-frontend dev)
 - Node.js 20 (nvm)
 
 ## Tailwind CSS v4 주의사항
-- `@import "tailwindcss"` 선언은 `apps/mum-mu/app/globals.css` 에서만
+- `@import "tailwindcss"` 선언은 `apps/mum-mu-frontend/app/globals.css` 에서만
 - `packages/config/tailwind/index.css` 는 `@theme inline` + CSS variables만 정의 (tailwindcss import 없음)
 - `packages/ui` 소스 스캔: `@source "../../packages/ui/src"` in globals.css
 
@@ -20,7 +20,7 @@
 
 ## ESLint 설정
 - `packages/config/eslint/index.js` — 규칙(rules)만 export (flat config에서 직접 사용)
-- `apps/mum-mu/eslint.config.mjs` — `eslint-config-next` (flat config) + prettier + base rules 조합
+- `apps/mum-mu-frontend/eslint.config.mjs` — `eslint-config-next` (flat config) + prettier + base rules 조합
 - FlatCompat 제거 완료 (eslint-plugin-react@7.37+ circular reference 이슈로)
 - airbnb 스타일 규칙 적용 (대부분 off, 주요 규칙만 활성)
 - prettier: `.prettierrc` 기준 (`singleQuote: false`, `semi: true`, `printWidth: 100`)

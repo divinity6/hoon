@@ -6,7 +6,7 @@ pnpm + Turborepo 기반 모노레포 프로젝트. Next.js 16 App Router + TypeS
 
 ## 패키지 구조
 ```
-apps/mum-mu       → @hoon/mum-mu (Next.js 16, React 19)
+apps/mum-mu       → @hoon/mum-mu-frontend (Next.js 16, React 19)
 packages/ui       → @hoon/ui (공유 React 컴포넌트, shadcn 스타일)
 packages/utils    → @hoon/utils (cn, formatDate 등 순수 TS 유틸)
 packages/config   → @hoon/config (tsconfig, eslint, tailwind CSS 공유)
@@ -37,6 +37,7 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
 - 배포 관련 작업 전 `.claude/docs/infra.md` + `.github/workflows/deploy-<앱명>.yml` 확인
 - 배포 전 Docker 빌드 + 컨테이너 실행 확인 후 진행 (`docker build` → `docker run` → 접속 확인)
 - 코드 파악 요청 시 관련 패키지/인프라 문서부터 확인 후 진행
+- 패키지명/디렉토리 변경 시 `pnpm install` + `pnpm build` 실행하여 검증 후 커밋
 
 ## 문서 목차
 
@@ -51,7 +52,7 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
 
 | | 문서 |
 |--------|------|
-| @hoon/mum-mu | [apps/mum-mu/.claude/CLAUDE.md](../apps/mum-mu/.claude/CLAUDE.md) |
+| @hoon/mum-mu-frontend | [apps/mum-mu-frontend/.claude/CLAUDE.md](../apps/mum-mu-frontend/.claude/CLAUDE.md) |
 | @hoon/ui | [packages/ui/.claude/CLAUDE.md](../packages/ui/.claude/CLAUDE.md) |
 | @hoon/utils | [packages/utils/.claude/CLAUDE.md](../packages/utils/.claude/CLAUDE.md) |
 | @hoon/config | [packages/config/.claude/CLAUDE.md](../packages/config/.claude/CLAUDE.md) |

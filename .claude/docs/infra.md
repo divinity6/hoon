@@ -14,6 +14,7 @@
 
 ## GitHub Actions
 - `deploy-mum-mu.yml` — `release/mum-mu/**` push 또는 수동 실행(workflow_dispatch) 시 트리거
+  - paths 조건 없음 (브랜치 push만으로 트리거)
   - Docker 빌드 → ECR push → CloudFront 캐시 무효화 → EC2 배포
   - concurrency: cancel-in-progress true (진행 중 배포 취소, 최신만 배포)
 - `packages-publish.yml` — `packages/**` 변경 시 CodeArtifact publish

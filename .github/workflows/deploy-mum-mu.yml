@@ -5,9 +5,6 @@ on:
     # release/mum-mu/* 브랜치 push 시 자동 배포 (예: release/mum-mu/v1.0.0)
     branches:
       - 'release/mum-mu/**'
-    paths:
-      # apps 디렉토리 변경 시에만 실행
-      - 'apps/**'
   # GitHub Actions 페이지에서 수동으로 배포 실행할 때 사용
   # Actions 탭 → Deploy to EC2 → Run workflow → 브랜치 선택 후 실행
   workflow_dispatch:

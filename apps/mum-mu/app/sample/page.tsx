@@ -6,5 +6,5 @@ export default function Home() {
         <p className="mt-4 text-muted-foreground">샘플 mum-mu 브랜치 전략 설정</p>
       </div>
     </main>
-  )
+  );
 }

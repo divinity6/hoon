@@ -6,5 +6,5 @@ export default function Home() {
         <p className="mt-4 text-muted-foreground">Frontend Developer</p>
       </div>
     </main>
-  )
+  );
 }

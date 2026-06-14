@@ -35,3 +35,8 @@ pnpm lint       # ESLint 검사
 pnpm lint --fix # ESLint 자동 수정
 pnpm type-check # TypeScript 타입 검사
 ```
+
+## 문서 목차
+| 문서 | 설명 |
+|------|------|
+| [.claude/docs/stack.md](.claude/docs/stack.md) | 기술 스택, ESLint/Tailwind 주의사항 |

@@ -1,12 +1,12 @@
 # CLAUDE.md — 모노레포 프로젝트 컨텍스트
 
 ## 프로젝트 개요
-pnpm + Turborepo 기반 모노레포 프로젝트. Next.js 16 App Router + TypeScript + Tailwind CSS v4.
+pnpm + Turborepo 기반 모노레포 프로젝트.
 서비스 도메인: https://mum-mu.com
 
 ## 패키지 구조
 ```
-apps/mum-mu-frontend → @hoon/mum-mu-frontend (Next.js 16, React 19)
+apps/mum-mu-frontend → @hoon/mum-mu-frontend (포트폴리오 프론트엔드)
 packages/ui       → @hoon/ui (공유 React 컴포넌트, shadcn 스타일)
 packages/utils    → @hoon/utils (cn, formatDate 등 순수 TS 유틸)
 packages/config   → @hoon/config (tsconfig, eslint, tailwind CSS 공유)
@@ -25,28 +25,38 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
 - `apps/<앱명>/` 생성
 - `.github/workflows/deploy-<앱명>.yml` 추가 (`release/<앱명>/**` 트리거)
 - `apps/<앱명>/.claude/CLAUDE.md` 작성
+- `apps/<앱명>/.claude/docs/stack.md` 작성
 - Dockerfile에 필요한 packages 복사 라인 추가
+
+## 커맨드 공통 폴백 규칙
+- 어떤 단계든 2회 연속 실패 시 즉시 중단, 전체 에러 요약 보고
+- 사용자 확인 없이 임의로 재시도 금지
+- 실패 원인을 규칙 기반으로 먼저 분류하고, 판단이 필요한 경우에만 사용자에게 보고
 
 ## 코드 작성 규칙
 - TypeScript `any` 사용 금지
 - 답변은 항상 한국어로
 
 ## 작업 규칙
-- 특정 패키지 작업 전 해당 패키지의 `.claude/CLAUDE.md` 먼저 읽을 것
+- `apps/` 또는 `packages/` 작업 전 해당 디렉토리의 `.claude/CLAUDE.md` 먼저 읽을 것
+- `.claude/CLAUDE.md`에 문서 링크가 있으면 관련 `.claude/docs/*.md`도 함께 읽을 것
 - AWS/인프라 작업 전 `.claude/docs/infra.md` 먼저 읽을 것
 - 배포 관련 작업 전 `.claude/docs/infra.md` + `.github/workflows/deploy-<앱명>.yml` 확인
 - 배포 전 Docker 빌드 + 컨테이너 실행 확인 후 진행 (`docker build` → `docker run` → 접속 확인)
 - 코드 파악 요청 시 관련 패키지/인프라 문서부터 확인 후 진행
 - 패키지명/디렉토리 변경 시 `pnpm install` + `pnpm build` 실행하여 검증 후 커밋
+- 모든 인프라/아키텍처 결정 시 대규모 트래픽 상황을 먼저 고려할 것
+- "포트폴리오라 불필요하다", "지금은 필요없다" 같은 임의 판단 금지 — 반드시 선택지를 제시하고 확인받을 것
 
 ## 문서 목차
 
 | 문서 | 설명 |
 |------|------|
-| [.claude/docs/stack.md](.claude/docs/stack.md) | 기술 스택, 버전 고정 이유, Tailwind/tsconfig 주의사항 |
+| [.claude/docs/stack.md](.claude/docs/stack.md) | 공통 기술 스택, 코드 품질 도구, 앱별 스택 링크 |
 | [.claude/docs/conventions.md](.claude/docs/conventions.md) | 컴포넌트/유틸 추가 방법, 스타일링 규칙 |
 | [.claude/docs/infra.md](.claude/docs/infra.md) | AWS 구조, EC2 구성, 브랜치 전략, 배포 파이프라인 |
 | [.claude/docs/decisions.md](.claude/docs/decisions.md) | 추후 검토가 필요한 미결정 사항 목록 |
+| [.claude/docs/vision.md](.claude/docs/vision.md) | 프로젝트 목표, 기능 방향성, 우선순위 포인트 |
 
 ### 앱/패키지별 문서
 

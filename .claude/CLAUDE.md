@@ -38,6 +38,7 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
 - 답변은 항상 한국어로
 
 ## 작업 규칙
+- 세션 시작 시 `.claude/docs/sessions/오늘날짜.md` 작업 목표 작성 후 진행
 - `apps/` 또는 `packages/` 작업 전 해당 디렉토리의 `.claude/CLAUDE.md` 먼저 읽을 것
 - `.claude/CLAUDE.md`에 문서 링크가 있으면 관련 `.claude/docs/*.md`도 함께 읽을 것
 - AWS/인프라 작업 전 `.claude/docs/infra.md` 먼저 읽을 것

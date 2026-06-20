@@ -27,7 +27,7 @@ const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
 // Lambda@Edge는 us-east-1에서 실행되지만 S3는 실제 버킷 리전으로 지정
 const s3 = new S3Client({ region: "ap-northeast-2" });
 
-const BUCKET = "mummu-images-prod";
+const BUCKET = "mummu-cdn-prod";
 const DEFAULT_QUALITY = 80;
 const DEFAULT_FIT = "contain";
 const MAX_DIMENSION = 3000;

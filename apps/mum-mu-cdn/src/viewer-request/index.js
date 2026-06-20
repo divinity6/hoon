@@ -21,7 +21,7 @@
 
 const ALLOWED_FORMATS = new Set(["jpeg", "jpg", "png", "webp"]);
 const ALLOWED_FIT_TYPES = new Set(["contain", "cover", "fill", "inside", "outside"]);
-const MAX_DIMENSION = 3000;
+const MAX_DIMENSION = 3000; // 최대 이미지 픽셀크기(px)
 const DEFAULT_QUALITY = 80;
 
 exports.handler = (event, _, callback) => {

@@ -1,11 +1,11 @@
-# @hoon/mum-mu-image
+# @hoon/mum-mu-cdn
 
-이미지 리사이징 서비스. Lambda@Edge + S3 + CloudFront 기반.
-도메인: https://images.mum-mu.com
+이미지 CDN 서비스. Lambda@Edge + S3 + CloudFront 기반.
+도메인: https://cdn.mum-mu.com
 
 ## 아키텍처
 ```
-사용자 → images.mum-mu.com (CloudFront)
+사용자 → cdn.mum-mu.com (CloudFront)
              ↓
        Viewer Request Lambda@Edge  ← URL 파라미터 파싱 + 캐시 키 정규화
              ↓
@@ -18,7 +18,7 @@
 
 ## URL 파라미터
 ```
-https://images.mum-mu.com/photo.jpg?w=300&h=200&q=80&f=webp
+https://cdn.mum-mu.com/photo.jpg?w=300&h=200&q=80&f=webp
 ```
 | 파라미터 | 설명 | 기본값 |
 |----------|------|--------|
@@ -48,11 +48,11 @@ Lambda@Edge는 zip 패키지로 배포 (Docker 빌드 불필요).
 ## AWS 리소스
 | 리소스 | 상세 |
 |--------|------|
-| S3 | `mummu-images-prod` (원본 이미지 저장) |
-| CloudFront | CNAME: `images.mum-mu.com` (기존 배포와 별도) |
-| Lambda@Edge | `mum-mu-image-viewer-request`, `mum-mu-image-origin-response` (us-east-1) |
+| S3 | `mummu-cdn-prod` (원본 이미지 저장) |
+| CloudFront | CNAME: `cdn.mum-mu.com` (기존 배포와 별도) |
+| Lambda@Edge | `mum-mu-cdn-viewer-request`, `mum-mu-cdn-origin-response` (us-east-1) |
 | ACM | 기존 `*.mum-mu.com` 인증서 재사용 (us-east-1) |
-| Route 53 | `images.mum-mu.com` → CloudFront 알리아스 |
+| Route 53 | `cdn.mum-mu.com` → CloudFront 알리아스 |
 
 ## 향후
 - CloudFront Signed Cookies로 인증된 사용자만 접근 제한 가능
@@ -63,4 +63,4 @@ Lambda@Edge는 zip 패키지로 배포 (Docker 빌드 불필요).
 | 문서 | 설명 |
 |------|------|
 | [.claude/docs/stack.md](.claude/docs/stack.md) | 기술 스택, sharp 빌드 방법, 배포 커맨드 |
-| [.claude/docs/aws-setup.md](.claude/docs/aws-setup.md) | AWS 리소스 생성 순서, 설정값, 체크리스트 |
+| [.claude/docs/infra.md](.claude/docs/infra.md) | AWS 리소스 생성 순서, 설정값, 체크리스트 |

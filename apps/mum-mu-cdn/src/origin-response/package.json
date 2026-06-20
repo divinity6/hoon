@@ -1,5 +1,5 @@
 {
-  "name": "@hoon/mum-mu-image-origin-response",
+  "name": "@hoon/mum-mu-cdn-origin-response",
   "version": "1.0.0",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.0.0",

@@ -1,6 +1,6 @@
 # AWS 셋업 가이드
 
-Lambda@Edge 이미지 리사이징 서비스를 위한 AWS 리소스 생성 순서 및 설정값.
+Lambda@Edge 이미지 CDN 서비스를 위한 AWS 리소스 생성 순서 및 설정값.
 
 ## 생성 순서 (의존관계)
 
@@ -13,7 +13,7 @@ Lambda@Edge 이미지 리사이징 서비스를 위한 AWS 리소스 생성 순�
        ↓
 4. CloudFront 배포 (S3 오리진 + Lambda@Edge 연결 + OAC)
        ↓
-5. Route 53 레코드 (images.mum-mu.com → CloudFront)
+5. Route 53 레코드 (cdn.mum-mu.com → CloudFront)
        ↓
 6. GitHub Actions IAM 역할 권한 추가
 ```
@@ -53,7 +53,7 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 ## 2. S3 버킷
 
-**버킷명**: `mummu-images-prod`
+**버킷명**: `mummu-cdn-prod`
 **리전**: `ap-northeast-2` (서울)
 
 ### 설정
@@ -69,7 +69,7 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 ### 3-1. Viewer Request
 
-**함수명**: `mum-mu-image-viewer-request`
+**함수명**: `mum-mu-cdn-viewer-request`
 
 | 항목 | 값 |
 |------|-----|
@@ -83,7 +83,7 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 ### 3-2. Origin Response
 
-**함수명**: `mum-mu-image-origin-response`
+**함수명**: `mum-mu-cdn-origin-response`
 
 | 항목 | 값 |
 |------|-----|
@@ -101,13 +101,13 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 ## 4. CloudFront 배포
 
-**오리진**: `mummu-images-prod.s3.ap-northeast-2.amazonaws.com`
+**오리진**: `mummu-cdn-prod.s3.ap-northeast-2.amazonaws.com`
 
 ### 기본 설정
 
 | 항목 | 값 |
 |------|-----|
-| CNAME | `images.mum-mu.com` |
+| CNAME | `cdn.mum-mu.com` |
 | ACM 인증서 | 기존 `*.mum-mu.com` (us-east-1) |
 | HTTPS | Redirect HTTP → HTTPS |
 | HTTP 버전 | HTTP/2 |
@@ -118,7 +118,7 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 ### 캐시 정책 (커스텀 생성)
 
-**정책명**: `mum-mu-image-cache-policy`
+**정책명**: `mum-mu-cdn-cache-policy`
 
 | 항목 | 값 |
 |------|-----|
@@ -133,8 +133,8 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 | 이벤트 | 함수 |
 |--------|------|
-| Viewer Request | `mum-mu-image-viewer-request:버전ARN` |
-| Origin Response | `mum-mu-image-origin-response:버전ARN` |
+| Viewer Request | `mum-mu-cdn-viewer-request:버전ARN` |
+| Origin Response | `mum-mu-cdn-origin-response:버전ARN` |
 
 > `$LATEST`는 Lambda@Edge에서 사용 불가 — 반드시 게시된 버전 ARN 사용
 
@@ -146,7 +146,7 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 | 레코드명 | 타입 | 값 |
 |----------|------|-----|
-| `images.mum-mu.com` | A (알리아스) | CloudFront 배포 도메인 |
+| `cdn.mum-mu.com` | A (알리아스) | CloudFront 배포 도메인 |
 
 ---
 
@@ -175,12 +175,13 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 ## 완료 체크리스트
 
 - [x] IAM 역할 `mum-mu-image-lambda-role` 생성
-- [x] S3 버킷 `mummu-images-prod` 생성 (퍼블릭 액세스 차단)
-- [ ] Lambda `mum-mu-image-viewer-request` 생성 (us-east-1)
-- [ ] Lambda `mum-mu-image-origin-response` 생성 (us-east-1)
-- [ ] CloudFront 배포 생성 + OAC 설정
-- [ ] S3 버킷 정책에 OAC ARN 추가
-- [ ] 캐시 정책 생성 + CloudFront에 연결
-- [ ] Lambda@Edge 버전 발행 + CloudFront에 연결
-- [ ] Route 53 `images.mum-mu.com` 레코드 추가
+- [x] S3 버킷 `mummu-cdn-prod` 생성 (퍼블릭 액세스 차단)
+- [x] Lambda `mum-mu-cdn-viewer-request` 생성 (us-east-1) — ARN: `arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-viewer-request`, 버전 1 발행
+- [x] Lambda `mum-mu-cdn-origin-response` 생성 (us-east-1) — ARN: `arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-origin-response`, 버전 1 발행
+- [x] OAC 생성 — ID: `E1S709V8VVFDYT` (mummu-cdn-oac)
+- [x] 캐시 정책 생성 — ID: `2a0b555e-60fe-4cfb-85cc-ab937527725f` (mum-mu-cdn-cache-policy)
+- [x] CloudFront 배포 생성 — ID: `E1ZA933STH7KR`, 도메인: `d25wtr9djyu8hg.cloudfront.net`
+- [x] S3 버킷 정책에 OAC ARN 추가 (CloudFront 배포 ARN으로 제한)
+- [x] Lambda@Edge 버전 1 CloudFront에 연결 (viewer-request, origin-response)
+- [x] Route 53 `cdn.mum-mu.com` A 레코드 추가 (CloudFront 알리아스)
 - [ ] GitHub Actions IAM 역할 권한 추가

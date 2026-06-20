@@ -21,6 +21,9 @@ out
 # misc
 .DS_Store
 *.pem
+tmp_cmd.sh
+apps/mum-mu-cdn/*.json
+apps/mum-mu-cdn/*.zip
 
 # playwright
 playwright-report

@@ -11,7 +11,7 @@ pnpm + Turborepo 기반 모노레포 프로젝트.
 ## 패키지 구조
 ```
 apps/mum-mu-frontend → @hoon/mum-mu-frontend (포트폴리오 프론트엔드)
-apps/mum-mu-image    → @hoon/mum-mu-image (Lambda@Edge 이미지 리사이징, images.mum-mu.com)
+apps/mum-mu-cdn      → @hoon/mum-mu-cdn (Lambda@Edge 이미지 CDN, cdn.mum-mu.com)
 packages/ui       → @hoon/ui (공유 React 컴포넌트, shadcn 스타일)
 packages/utils    → @hoon/utils (cn, formatDate 등 순수 TS 유틸)
 packages/config   → @hoon/config (tsconfig, eslint, tailwind CSS 공유)
@@ -32,6 +32,11 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
 - `apps/<앱명>/.claude/CLAUDE.md` 작성
 - `apps/<앱명>/.claude/docs/stack.md` 작성
 - Dockerfile에 필요한 packages 복사 라인 추가
+
+## 명령어 안내 규칙
+- 사용자에게 실행할 명령어를 알려줄 때는 `/Users/hoon/web/portfolio/hoon/tmp_cmd.sh` 에 작성할 것
+- 명령어 실행이 완료되면 해당 라인은 지워서 다음 명령어만 남길 것
+- `tmp_cmd.sh` 는 git에 커밋하지 않음 (`.gitignore` 처리)
 
 ## 커맨드 공통 폴백 규칙
 - 어떤 단계든 2회 연속 실패 시 즉시 중단, 전체 에러 요약 보고
@@ -78,7 +83,7 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
 | | 문서 |
 |--------|------|
 | @hoon/mum-mu-frontend | [apps/mum-mu-frontend/.claude/CLAUDE.md](../apps/mum-mu-frontend/.claude/CLAUDE.md) |
-| @hoon/mum-mu-image | [apps/mum-mu-image/.claude/CLAUDE.md](../apps/mum-mu-image/.claude/CLAUDE.md) |
+| @hoon/mum-mu-cdn | [apps/mum-mu-cdn/.claude/CLAUDE.md](../apps/mum-mu-cdn/.claude/CLAUDE.md) |
 | @hoon/ui | [packages/ui/.claude/CLAUDE.md](../packages/ui/.claude/CLAUDE.md) |
 | @hoon/utils | [packages/utils/.claude/CLAUDE.md](../packages/utils/.claude/CLAUDE.md) |
 | @hoon/config | [packages/config/.claude/CLAUDE.md](../packages/config/.claude/CLAUDE.md) |

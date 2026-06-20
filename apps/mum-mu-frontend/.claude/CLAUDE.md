@@ -40,3 +40,4 @@ pnpm type-check # TypeScript 타입 검사
 | 문서 | 설명 |
 |------|------|
 | [.claude/docs/stack.md](.claude/docs/stack.md) | 기술 스택, ESLint/Tailwind 주의사항 |
+| [.claude/docs/infra.md](.claude/docs/infra.md) | AWS 리소스, EC2 구성, 배포 흐름 |

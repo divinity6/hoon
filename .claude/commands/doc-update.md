@@ -5,7 +5,7 @@
 - `.claude/docs/stack.md` — 기술 스택, 설정 변경 시
 - `.claude/docs/infra.md` — 인프라, 배포 파이프라인 변경 시
 - `.claude/docs/conventions.md` — 컨벤션 변경 시
-- `.claude/docs/vision.md` — 방향성, 우선순위 변경 시
+- `.claude/docs/roadmap.md` — 로드맵 항목 완료/추가 시
 - `apps/mum-mu-frontend/.claude/CLAUDE.md` — 앱 관련 변경 시
 - `packages/<패키지>/.claude/CLAUDE.md` — 패키지 관련 변경 시
 

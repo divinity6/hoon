@@ -56,7 +56,7 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
 | [.claude/docs/conventions.md](.claude/docs/conventions.md) | 컴포넌트/유틸 추가 방법, 스타일링 규칙 |
 | [.claude/docs/infra.md](.claude/docs/infra.md) | AWS 구조, EC2 구성, 브랜치 전략, 배포 파이프라인 |
 | [.claude/docs/decisions.md](.claude/docs/decisions.md) | 추후 검토가 필요한 미결정 사항 목록 |
-| [.claude/docs/vision.md](.claude/docs/vision.md) | 프로젝트 목표, 기능 방향성, 우선순위 포인트 |
+| [.claude/docs/roadmap.md](.claude/docs/roadmap.md) | 프로젝트 로드맵 (완료/예정 항목, AI 챗봇 설계) |
 
 ### 앱/패키지별 문서
 

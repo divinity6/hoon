@@ -31,12 +31,23 @@
 | ECR | `730307442323.dkr.ecr.ap-northeast-2.amazonaws.com/mummu-service-prod` | ~$1/월 |
 | CloudFront | ID: `E5UQ18FPDEGMT`, 도메인: `d2nztv84gcfi8y.cloudfront.net` (mum-mu.com) | 트래픽 기반 |
 | CloudFront | `images.mum-mu.com` CNAME (이미지 리사이징 전용, 별도 배포) | 트래픽 기반 |
-| S3 | `mummu-images-prod` (이미지 원본 저장) | ~$1/월 |
+| S3 | `mummu-images-prod` (이미지 원본 저장, ap-northeast-2, 퍼블릭 액세스 전체 차단) | ~$1/월 |
 | Lambda@Edge | `mum-mu-image-viewer-request`, `mum-mu-image-origin-response` (us-east-1) | 요청 기반 |
+| IAM | `mum-mu-image-lambda-role` (Lambda@Edge 실행용, AWSLambdaBasicExecutionRole) | 무료 |
 | Route 53 | `mum-mu.com` → CloudFront (별칭), `ec2.mum-mu.com` → EC2, `images.mum-mu.com` → CloudFront (별칭) | ~$1/월 |
 | ACM | mum-mu.com + *.mum-mu.com (us-east-1, DNS 검증) | 무료 |
 | IAM | `mummu-github-actions-role` (OIDC, release/* + main 허용) | 무료 |
 | CodeArtifact | `mummu` 도메인, `mummu-npm` 레포 (us-east-1) — 현재 미사용 | ~$1/월 |
+
+## 로컬 자격증명 파일
+
+| 파일 | 설명 |
+|------|------|
+| `/Users/hoon/web/keys/aws_ec2_mummu/mummu-service-prod-v2.pem` | EC2 SSH 접속 키 |
+| `/Users/hoon/web/keys/aws_ec2_mummu/mummu-admin_accessKeys.csv` | mummu-admin IAM 액세스 키 (CLI용) |
+| `/Users/hoon/web/keys/aws_ec2_mummu/mummu-admin_credentials.csv` | mummu-admin IAM 콘솔 자격증명 |
+
+> 위 파일들은 절대 git에 커밋하지 말 것.
 
 ## GitHub Secrets
 

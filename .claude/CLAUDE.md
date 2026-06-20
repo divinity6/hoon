@@ -4,6 +4,10 @@
 pnpm + Turborepo 기반 모노레포 프로젝트.
 서비스 도메인: https://mum-mu.com
 
+## 패키지 네이밍 규칙
+- 모든 패키지명은 `@hoon/` 스코프 접두사 필수
+- 예) `@hoon/mum-mu-frontend`, `@hoon/mum-mu-image-origin-response`
+
 ## 패키지 구조
 ```
 apps/mum-mu-frontend → @hoon/mum-mu-frontend (포트폴리오 프론트엔드)
@@ -37,6 +41,15 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
 ## 코드 작성 규칙
 - TypeScript `any` 사용 금지
 - 답변은 항상 한국어로
+- `if` 문은 단일 라인이라도 항상 중괄호 사용
+  ```js
+  // ❌
+  if (f) normalized.set("f", f);
+  // ✅
+  if (f) {
+    normalized.set("f", f);
+  }
+  ```
 
 ## 작업 규칙
 - 세션 시작 시 `.claude/docs/sessions/오늘날짜.md` + `roadmap.md` 읽고 작업 목표 브리핑 후 진행

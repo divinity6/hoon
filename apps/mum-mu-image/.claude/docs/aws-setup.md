@@ -174,8 +174,8 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 ## 완료 체크리스트
 
-- [ ] IAM 역할 `mum-mu-image-lambda-role` 생성
-- [ ] S3 버킷 `mummu-images-prod` 생성 (퍼블릭 액세스 차단)
+- [x] IAM 역할 `mum-mu-image-lambda-role` 생성
+- [x] S3 버킷 `mummu-images-prod` 생성 (퍼블릭 액세스 차단)
 - [ ] Lambda `mum-mu-image-viewer-request` 생성 (us-east-1)
 - [ ] Lambda `mum-mu-image-origin-response` 생성 (us-east-1)
 - [ ] CloudFront 배포 생성 + OAC 설정

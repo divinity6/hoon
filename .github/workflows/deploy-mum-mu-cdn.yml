@@ -1,0 +1,107 @@
+name: Deploy mum-mu-cdn (Lambda@Edge)
+
+on:
+  push:
+    # release/mum-mu-cdn/* 브랜치 push 시 자동 배포 (예: release/mum-mu-cdn/v1.0.0)
+    branches:
+      - 'release/mum-mu-cdn/**'
+  # GitHub Actions 페이지에서 수동으로 배포 실행할 때 사용
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: '배포할 브랜치 (예: release/mum-mu-cdn/v1.0.0)'
+        required: true
+        default: 'develop'
+
+concurrency:
+  group: deploy-mum-mu-cdn
+  # 진행 중인 배포 취소하고 최신 커밋만 배포
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      # AWS OIDC 인증에 필요
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Lambda@Edge는 반드시 us-east-1 에서 관리
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Ubuntu(x86_64 Linux)에서 npm install하면 Amazon Linux 호환 sharp 바이너리 생성
+      # macOS와 달리 Docker 불필요 — 둘 다 Linux x86_64이기 때문
+      - name: Install origin-response dependencies
+        working-directory: apps/mum-mu-cdn/src/origin-response
+        run: npm install
+
+      # viewer-request는 외부 의존성 없음 (node_modules 불필요)
+      - name: Package viewer-request
+        working-directory: apps/mum-mu-cdn/src
+        run: zip -r viewer-request.zip viewer-request/
+
+      - name: Package origin-response
+        working-directory: apps/mum-mu-cdn/src
+        run: zip -r origin-response.zip origin-response/
+
+      # Lambda 코드 업데이트 ($LATEST에 반영, 아직 배포 안 됨)
+      - name: Update viewer-request function code
+        working-directory: apps/mum-mu-cdn/src
+        run: aws lambda update-function-code --function-name mum-mu-cdn-viewer-request --zip-file fileb://viewer-request.zip --region us-east-1
+
+      - name: Update origin-response function code
+        working-directory: apps/mum-mu-cdn/src
+        run: aws lambda update-function-code --function-name mum-mu-cdn-origin-response --zip-file fileb://origin-response.zip --region us-east-1
+
+      # 버전 발행 — Lambda@Edge는 $LATEST 사용 불가, 반드시 게시된 버전 ARN 필요
+      - name: Publish viewer-request version
+        id: viewer-version
+        run: |
+          VERSION=$(aws lambda publish-version --function-name mum-mu-cdn-viewer-request --region us-east-1 --query 'Version' --output text)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Publish origin-response version
+        id: origin-version
+        run: |
+          VERSION=$(aws lambda publish-version --function-name mum-mu-cdn-origin-response --region us-east-1 --query 'Version' --output text)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      # CloudFront 배포에 새 Lambda 버전 ARN 연결
+      # 1. 현재 배포 설정 + ETag 가져오기
+      # 2. Python3로 Lambda ARN만 교체
+      # 3. 수정된 설정으로 배포 업데이트
+      - name: Update CloudFront Lambda@Edge associations
+        run: |
+          VIEWER_ARN="arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-viewer-request:${{ steps.viewer-version.outputs.version }}"
+          ORIGIN_ARN="arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-origin-response:${{ steps.origin-version.outputs.version }}"
+
+          aws cloudfront get-distribution-config --id E1ZA933STH7KR > /tmp/cf-config.json
+          ETAG=$(python3 -c "import sys,json; print(json.load(open('/tmp/cf-config.json'))['ETag'])")
+
+          python3 -c "
+          import json
+          d = json.load(open('/tmp/cf-config.json'))
+          c = d['DistributionConfig']
+          for item in c['DefaultCacheBehavior']['LambdaFunctionAssociations']['Items']:
+              if item['EventType'] == 'viewer-request':
+                  item['LambdaFunctionARN'] = '$VIEWER_ARN'
+              elif item['EventType'] == 'origin-response':
+                  item['LambdaFunctionARN'] = '$ORIGIN_ARN'
+          print(json.dumps(c))
+          " > /tmp/cf-updated.json
+
+          aws cloudfront update-distribution --id E1ZA933STH7KR --distribution-config file:///tmp/cf-updated.json --if-match $ETAG

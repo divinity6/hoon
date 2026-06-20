@@ -184,4 +184,19 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 - [x] S3 버킷 정책에 OAC ARN 추가 (CloudFront 배포 ARN으로 제한)
 - [x] Lambda@Edge 버전 1 CloudFront에 연결 (viewer-request, origin-response)
 - [x] Route 53 `cdn.mum-mu.com` A 레코드 추가 (CloudFront 알리아스)
-- [ ] GitHub Actions IAM 역할 권한 추가
+- [x] GitHub Actions IAM 역할 권한 추가 (`mummu-cdn-deploy-policy` → `mummu-github-actions-role`)
+
+---
+
+## AWS 설정 파일 참고
+
+리소스 생성 시 사용한 JSON 설정 파일은 `.claude/configs/` 에 보관됨.
+단, `.gitignore` 제외 대상이므로 다른 환경에는 없을 수 있음 — 필요 시 `infra.md` 내용을 참고해서 재생성.
+
+| 파일 | 설명 |
+|------|------|
+| [configs/cf-cache-policy.json](../configs/cf-cache-policy.json) | CloudFront 캐시 정책 설정 |
+| [configs/cf-distribution.json](../configs/cf-distribution.json) | CloudFront 배포 설정 (OAC, Lambda@Edge, ACM 등) |
+| [configs/s3-policy.json](../configs/s3-policy.json) | S3 버킷 정책 (OAC 접근 허용) |
+| [configs/route53.json](../configs/route53.json) | Route 53 레코드 설정 |
+| [configs/iam-policy.json](../configs/iam-policy.json) | GitHub Actions 배포용 IAM 정책 |

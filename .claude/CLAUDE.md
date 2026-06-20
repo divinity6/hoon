@@ -7,6 +7,7 @@ pnpm + Turborepo 기반 모노레포 프로젝트.
 ## 패키지 구조
 ```
 apps/mum-mu-frontend → @hoon/mum-mu-frontend (포트폴리오 프론트엔드)
+apps/mum-mu-image    → @hoon/mum-mu-image (Lambda@Edge 이미지 리사이징, images.mum-mu.com)
 packages/ui       → @hoon/ui (공유 React 컴포넌트, shadcn 스타일)
 packages/utils    → @hoon/utils (cn, formatDate 등 순수 TS 유틸)
 packages/config   → @hoon/config (tsconfig, eslint, tailwind CSS 공유)
@@ -64,6 +65,7 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
 | | 문서 |
 |--------|------|
 | @hoon/mum-mu-frontend | [apps/mum-mu-frontend/.claude/CLAUDE.md](../apps/mum-mu-frontend/.claude/CLAUDE.md) |
+| @hoon/mum-mu-image | [apps/mum-mu-image/.claude/CLAUDE.md](../apps/mum-mu-image/.claude/CLAUDE.md) |
 | @hoon/ui | [packages/ui/.claude/CLAUDE.md](../packages/ui/.claude/CLAUDE.md) |
 | @hoon/utils | [packages/utils/.claude/CLAUDE.md](../packages/utils/.claude/CLAUDE.md) |
 | @hoon/config | [packages/config/.claude/CLAUDE.md](../packages/config/.claude/CLAUDE.md) |

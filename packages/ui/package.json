@@ -1,6 +1,6 @@
 {
   "name": "@hoon/ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publishConfig": {
     "registry": "https://mummu-730307442323.d.codeartifact.us-east-1.amazonaws.com/npm/mummu-npm/"
   },

@@ -1,12 +1,7 @@
 name: Publish Packages to CodeArtifact
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      # packages 디렉토리 변경 시에만 실행
-      - 'packages/**'
+  workflow_dispatch:
 
 concurrency:
   group: packages-publish

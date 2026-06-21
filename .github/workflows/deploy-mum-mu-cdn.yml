@@ -69,9 +69,17 @@ jobs:
         working-directory: apps/mum-mu-cdn/src
         run: aws lambda update-function-code --function-name mum-mu-cdn-viewer-request --zip-file fileb://viewer-request.zip --region us-east-1
 
+      # update-function-code 완료 전에 publish-version 실행 시 ResourceConflictException 발생 — 완료 대기 필수
+      - name: Wait for viewer-request update
+        run: aws lambda wait function-updated --function-name mum-mu-cdn-viewer-request --region us-east-1
+
       - name: Update origin-response function code
         working-directory: apps/mum-mu-cdn/src
         run: aws lambda update-function-code --function-name mum-mu-cdn-origin-response --zip-file fileb://origin-response.zip --region us-east-1
+
+      - name: Wait for origin-response update
+        run: aws lambda wait function-updated --function-name mum-mu-cdn-origin-response --region us-east-1
+
 
       # 버전 발행 — Lambda@Edge는 $LATEST 사용 불가, 반드시 게시된 버전 ARN 필요
       - name: Publish viewer-request version

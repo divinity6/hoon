@@ -28,6 +28,21 @@
 
 ---
 
+## 패키지 아키텍처
+
+### @hoon/aws CodeArtifact 분리 ← 다음 작업 예정
+- **현재**: `workspace:*` 참조 — Docker 빌드 시 소스 전체 복사 + `pnpm --filter @hoon/aws build` 선빌드 필요
+- **목표**: CodeArtifact publish 후 버전 참조 (`"@hoon/aws": "0.1.0"`) — Docker 빌드 시 npm install로 이미 컴파일된 dist/만 받아옴
+- **작업 순서**:
+  1. `packages/aws/package.json` → `private: true` 제거
+  2. `packages-publish.yml` 워크플로에 `@hoon/aws` 포함 (현재 ui, utils만 publish)
+  3. CodeArtifact에 `@hoon/aws` publish (workflow_dispatch)
+  4. `apps/mum-mu-frontend/package.json` → `"@hoon/aws": "workspace:*"` → `"@hoon/aws": "0.1.x"` 변경
+  5. `Dockerfile` → `@hoon/aws build` 선빌드 스텝 제거, `packages/aws` 복사 라인 제거
+- **효과**: Docker 빌드 경량화, workspace 패키지 의존성 분리, 독립 버전 관리
+
+---
+
 ## 배포 자동화
 
 ### ECR 라이프사이클 정책

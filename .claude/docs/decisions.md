@@ -30,6 +30,11 @@
 
 ## 패키지 아키텍처
 
+### Dockerfile workspace 패키지 구조 전체 개선 ← 다음 작업 예정
+- **현재 문제**: workspace 패키지(`@hoon/aws` 등)를 Docker 안에서 직접 빌드 — node_modules 복사 스텝이 패키지마다 늘어나고, 선빌드 순서도 직접 관리해야 함. 구조가 지저분하고 확장성 없음
+- **방향**: CodeArtifact로 패키지 전체 분리 (아래 항목 참고) + Dockerfile 단순화
+- `@hoon/aws` CodeArtifact 분리가 선행되어야 함
+
 ### @hoon/aws CodeArtifact 분리 ← 다음 작업 예정
 - **현재**: `workspace:*` 참조 — Docker 빌드 시 소스 전체 복사 + `pnpm --filter @hoon/aws build` 선빌드 필요
 - **목표**: CodeArtifact publish 후 버전 참조 (`"@hoon/aws": "0.1.0"`) — Docker 빌드 시 npm install로 이미 컴파일된 dist/만 받아옴

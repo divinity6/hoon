@@ -6,5 +6,6 @@ WORKDIR /build
 
 COPY src/origin-response/ ./origin-response/
 
+# zip은 origin-response/ 안에서 실행 → index.js가 zip 루트에 위치 (핸들러: index.handler)
 RUN npm install --prefix ./origin-response && \
-    zip -r origin-response.zip origin-response/
+    cd origin-response && zip -r ../origin-response.zip .

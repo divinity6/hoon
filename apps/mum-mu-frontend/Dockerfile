@@ -33,6 +33,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/mum-mu-frontend/node_modules ./apps/mum-mu-frontend/node_modules
 # packages/config의 devDependencies(@playwright/test 등) 타입 체크를 위해 복사
 COPY --from=deps /app/packages/config/node_modules ./packages/config/node_modules
+# packages/aws 빌드에 필요한 tsup 등 devDependencies
+COPY --from=deps /app/packages/aws/node_modules ./packages/aws/node_modules
 
 # 전체 소스 복사
 COPY . .

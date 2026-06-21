@@ -54,15 +54,15 @@ jobs:
         working-directory: apps/mum-mu-cdn/src
         run: zip -r viewer-request.zip viewer-request/
 
-      # npm install과 zip을 Lambda 이미지 컨테이너 안에서 한번에 실행
-      # → 컨테이너 밖에서 zip하면 Docker root 설치 바이너리 권한/호환 문제 발생
+      # Dockerfile.build: Lambda(Amazon Linux) 이미지 안에서 npm install + zip 생성
+      # → Ubuntu 호스트에서 빌드하면 sharp 바이너리 GLIBC 불일치로 Lambda 실행 실패
       - name: Package origin-response (Lambda-compatible)
+        working-directory: apps/mum-mu-cdn
         run: |
-          docker run --rm --platform linux/amd64 \
-            --entrypoint /bin/bash \
-            -v ${{ github.workspace }}/apps/mum-mu-cdn/src:/workspace \
-            public.ecr.aws/lambda/nodejs:20 \
-            -c "yum install -y zip -q && cd /workspace/origin-response && rm -rf node_modules && npm install && cd /workspace && zip -r origin-response.zip origin-response/"
+          docker build -f Dockerfile.build -t cdn-origin-response-build .
+          id=$(docker create cdn-origin-response-build)
+          docker cp $id:/build/origin-response.zip src/origin-response.zip
+          docker rm $id
 
       # Lambda 코드 업데이트 ($LATEST에 반영, 아직 배포 안 됨)
       - name: Update viewer-request function code

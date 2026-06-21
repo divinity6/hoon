@@ -1,0 +1,15 @@
+# @hoon/utils
+
+순수 TypeScript 유틸 패키지. React 의존성 없음.
+
+## 현재 유틸
+- `cn(...inputs)` — clsx + tailwind-merge 조합으로 클래스 병합
+- `formatDate(date, locale?)` — Intl.DateTimeFormat 기반 날짜 포맷 (기본: ko-KR)
+
+## 유틸 추가 방법
+1. `src/<name>.ts` 작성
+2. `src/index.ts` 에 `export * from './<name>'` 추가
+
+## 빌드
+- `pnpm build` → tsup으로 `dist/` 생성
+- tsconfig: `../../packages/config/tsconfig/react-library.json`

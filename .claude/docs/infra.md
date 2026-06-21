@@ -1,0 +1,67 @@
+# 배포 인프라
+
+## 브랜치 전략
+- `feature/*` — 기능 개발
+- `develop` — 개발 통합 브랜치
+- `release/<앱명>/vX.X.X` — 앱별 배포 브랜치 (push 시 자동 배포 트리거)
+- `main` — 안정 코드 보관 (직접 배포 안 함)
+
+## GitHub Actions
+- IAM `mummu-github-actions-role` — `release/*` 와일드카드로 모든 앱 배포 커버
+- `packages-publish.yml` — `packages/**` 변경 시 CodeArtifact publish
+
+## 공통 AWS 리소스
+
+| 서비스 | 상세 | 예상 비용 |
+|--------|------|-----------|
+| ACM | mum-mu.com + *.mum-mu.com (us-east-1, DNS 검증) | 무료 |
+| IAM | `mummu-github-actions-role` (OIDC, release/* + main 허용) | 무료 |
+| Route 53 | `mum-mu.com` 호스팅 영역 ID: `Z07256421AZOHWIQCV7FP` | ~$1/월 |
+| CodeArtifact | `mummu` 도메인, `mummu-npm` 레포 (us-east-1) — 현재 미사용 | ~$1/월 |
+
+## 앱별 인프라
+
+| 앱 | 문서 | 비고 |
+|----|------|------|
+| mum-mu-frontend | [apps/mum-mu-frontend/.claude/docs/infra.md](../../apps/mum-mu-frontend/.claude/docs/infra.md) | EC2 + CloudFront |
+| mum-mu-cdn | [apps/mum-mu-cdn/.claude/docs/infra.md](../../apps/mum-mu-cdn/.claude/docs/infra.md) | Lambda@Edge + S3 + CloudFront |
+
+## 로컬 자격증명 파일
+
+| 파일 | 설명 |
+|------|------|
+| `/Users/hoon/web/keys/aws_ec2_mummu/mummu-service-prod-v2.pem` | EC2 SSH 접속 키 |
+| `/Users/hoon/web/keys/aws_ec2_mummu/mummu-admin_accessKeys.csv` | mummu-admin IAM 액세스 키 (CLI용) |
+| `/Users/hoon/web/keys/aws_ec2_mummu/mummu-admin_credentials.csv` | mummu-admin IAM 콘솔 자격증명 |
+
+> 위 파일들은 절대 git에 커밋하지 말 것.
+
+## GitHub Secrets
+
+| Secret | 설명 |
+|--------|------|
+| `AWS_ROLE_ARN` | GitHub Actions용 IAM 역할 ARN (OIDC 인증) |
+| `EC2_HOST` | EC2 탄력적 IP (EC2_HOST) |
+| `EC2_SSH_KEY` | EC2 SSH 프라이빗 키 (mummu-service-prod-v2.pem) |
+
+## EC2 초기 세팅 (참고용)
+```bash
+sudo yum update -y
+sudo yum install -y docker
+sudo systemctl start docker
+sudo usermod -aG docker ec2-user
+
+sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" \
+  -o /usr/local/bin/docker-compose
+sudo chmod +x /usr/local/bin/docker-compose
+
+sudo dnf install -y nginx
+sudo systemctl enable nginx && sudo systemctl start nginx
+```
+
+## 장기 계획
+- ECS Fargate 마이그레이션 (오토스케일링, ALB 도입)
+- CloudWatch 모니터링 연동
+- 부하테스트 + 오토스케일링 시각화 기능 추가
+- Node.js 백엔드 서버 추가 (`apps/mum-mu-backend`, `backend.mum-mu.com`)
+- Claude AI 챗봇 (포트폴리오 페이지에 연동)

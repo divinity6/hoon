@@ -1,0 +1,9 @@
+{
+  "name": "@hoon/mum-mu-cdn-origin-response",
+  "version": "1.0.0",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@img/sharp-linux-x64": "^0.33.0",
+    "sharp": "^0.33.0"
+  }
+}

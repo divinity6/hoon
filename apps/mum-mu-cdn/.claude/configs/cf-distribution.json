@@ -1,0 +1,59 @@
+{
+  "CallerReference": "mum-mu-cdn-2026-06-20",
+  "Aliases": {
+    "Quantity": 1,
+    "Items": ["cdn.mum-mu.com"]
+  },
+  "DefaultRootObject": "",
+  "Origins": {
+    "Quantity": 1,
+    "Items": [
+      {
+        "Id": "mummu-cdn-prod-s3",
+        "DomainName": "mummu-cdn-prod.s3.ap-northeast-2.amazonaws.com",
+        "S3OriginConfig": {
+          "OriginAccessIdentity": ""
+        },
+        "OriginAccessControlId": "E1S709V8VVFDYT"
+      }
+    ]
+  },
+  "DefaultCacheBehavior": {
+    "TargetOriginId": "mummu-cdn-prod-s3",
+    "ViewerProtocolPolicy": "redirect-to-https",
+    "CachePolicyId": "2a0b555e-60fe-4cfb-85cc-ab937527725f",
+    "Compress": true,
+    "LambdaFunctionAssociations": {
+      "Quantity": 2,
+      "Items": [
+        {
+          "LambdaFunctionARN": "arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-viewer-request:1",
+          "EventType": "viewer-request",
+          "IncludeBody": false
+        },
+        {
+          "LambdaFunctionARN": "arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-origin-response:1",
+          "EventType": "origin-response",
+          "IncludeBody": false
+        }
+      ]
+    },
+    "AllowedMethods": {
+      "Quantity": 2,
+      "Items": ["GET", "HEAD"],
+      "CachedMethods": {
+        "Quantity": 2,
+        "Items": ["GET", "HEAD"]
+      }
+    }
+  },
+  "Comment": "mum-mu CDN (cdn.mum-mu.com)",
+  "Enabled": true,
+  "HttpVersion": "http2",
+  "ViewerCertificate": {
+    "ACMCertificateArn": "arn:aws:acm:us-east-1:730307442323:certificate/c36f6d5b-2b4b-46b1-b3be-e3e91a85ff6c",
+    "SSLSupportMethod": "sni-only",
+    "MinimumProtocolVersion": "TLSv1.2_2021"
+  },
+  "PriceClass": "PriceClass_All"
+}

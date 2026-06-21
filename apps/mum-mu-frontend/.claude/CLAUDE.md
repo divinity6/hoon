@@ -1,0 +1,43 @@
+# @hoon/mum-mu-frontend
+
+포트폴리오 메인 앱. Next.js 16 App Router + TypeScript + Tailwind CSS v4.
+
+## 구조
+```
+app/
+├── layout.tsx       → 루트 레이아웃
+├── page.tsx         → 메인 페이지
+├── sample/          → 샘플 페이지 (배포 확인용)
+└── globals.css      → Tailwind 전역 스타일
+e2e/                 → Playwright e2e 테스트
+```
+
+## 주요 설정
+- `next.config.ts` — `output: 'standalone'`, `@hoon/ui`, `@hoon/utils` transpile
+- `eslint.config.mjs` — flat config, eslint-config-next + prettier + @hoon/config/eslint rules
+- `postcss.config.mjs` — Tailwind CSS v4
+- Dockerfile — 루트 기준 multi-stage 빌드 (standalone 출력)
+
+## 스타일링
+- `globals.css`에서만 `@import "tailwindcss"` 선언
+- `@source "../../packages/ui/src"` — @hoon/ui 컴포넌트 스캔
+- `@import "../../packages/config/tailwind/index.css"` — CSS 변수
+
+## 개발 서버
+```bash
+pnpm dev  # Turbopack 사용
+```
+
+## 빌드/린트
+```bash
+pnpm build      # Next.js 프로덕션 빌드
+pnpm lint       # ESLint 검사
+pnpm lint --fix # ESLint 자동 수정
+pnpm type-check # TypeScript 타입 검사
+```
+
+## 문서 목차
+| 문서 | 설명 |
+|------|------|
+| [.claude/docs/stack.md](.claude/docs/stack.md) | 기술 스택, ESLint/Tailwind 주의사항 |
+| [.claude/docs/infra.md](.claude/docs/infra.md) | AWS 리소스, EC2 구성, 배포 흐름 |

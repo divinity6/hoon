@@ -9,6 +9,7 @@
     "clean": "turbo clean"
   },
   "devDependencies": {
+    "prettier": "^3.8.4",
     "turbo": "^2.8.20",
     "typescript": "^5.9.3"
   },

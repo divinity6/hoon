@@ -4,7 +4,7 @@ services:
     # ECR에 저장된 Docker 이미지를 pull해서 실행
     image: 730307442323.dkr.ecr.ap-northeast-2.amazonaws.com/mummu-service-prod:latest
     # docker ps 에서 보이는 컨테이너 이름
-    container_name: mummu-web
+    container_name: mummu-frontend
     # EC2 로컬호스트 3000번 → 컨테이너 3000번 (nginx가 프록시, 외부 직접 접근 차단)
     ports:
       - "127.0.0.1:3000:3000"

@@ -1,0 +1,88 @@
+name: Deploy to EC2
+
+on:
+  push:
+    # release/mum-mu-frontend/* 브랜치 push 시 자동 배포 (예: release/mum-mu-frontend/v1.0.0)
+    branches:
+      - 'release/mum-mu-frontend/**'
+  # GitHub Actions 페이지에서 수동으로 배포 실행할 때 사용
+  # Actions 탭 → Deploy to EC2 → Run workflow → 브랜치 선택 후 실행
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: '배포할 브랜치 (예: release/mum-mu-frontend/v1.0.0)'
+        required: true
+        default: 'develop'
+
+concurrency:
+  group: deploy
+  # 진행 중인 배포 취소하고 최신 커밋만 배포
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      # AWS OIDC 인증에 필요
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # GitHub Actions → AWS 인증 (OIDC)
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-northeast-2
+
+      # ECR 로그인 (docker push 하려면 인증 필요)
+      - name: Login to ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # Docker 이미지 빌드 후 ECR에 push
+      # - context: 루트(.) → Dockerfile이 packages/** 참조하기 때문
+      # - file: apps/web/Dockerfile 위치 명시
+      - name: Build and push Docker image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build \
+            -t $ECR_REGISTRY/mummu-service-prod:$IMAGE_TAG \
+            -t $ECR_REGISTRY/mummu-service-prod:latest \
+            -f apps/mum-mu-frontend/Dockerfile \
+            .
+          docker push $ECR_REGISTRY/mummu-service-prod:$IMAGE_TAG
+          docker push $ECR_REGISTRY/mummu-service-prod:latest
+
+      # CloudFront 캐시 무효화 (배포 후 구버전 캐시 제거)
+      - name: Invalidate CloudFront cache
+        env:
+          DISTRIBUTION_ID: E5UQ18FPDEGMT
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id $DISTRIBUTION_ID \
+            --paths "/*"
+
+      # EC2에 SSH 접속해서 최신 이미지로 컨테이너 재시작
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ec2-user
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            # ECR 로그인
+            aws ecr get-login-password --region ap-northeast-2 | \
+              docker login --username AWS --password-stdin \
+              730307442323.dkr.ecr.ap-northeast-2.amazonaws.com
+
+            # 최신 이미지 pull 후 컨테이너 재시작
+            cd ~/app
+            docker-compose pull
+            docker-compose up -d

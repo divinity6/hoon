@@ -64,3 +64,4 @@ Lambda@Edge는 zip 패키지로 배포 (Docker 빌드 불필요).
 |------|------|
 | [.claude/docs/stack.md](.claude/docs/stack.md) | 기술 스택, sharp 빌드 방법, 배포 커맨드 |
 | [.claude/docs/infra.md](.claude/docs/infra.md) | AWS 리소스 생성 순서, 설정값, 체크리스트 |
+| [.claude/docs/roadmap.md](.claude/docs/roadmap.md) | 예정 작업 목록 |

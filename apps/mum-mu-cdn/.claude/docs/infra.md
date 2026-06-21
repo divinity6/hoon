@@ -73,11 +73,12 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 | 항목 | 값 |
 |------|-----|
-| 런타임 | Node.js 20.x |
+| 런타임 | Node.js 20.x (→ 22.x 업데이트 예정) |
 | 아키텍처 | x86_64 |
 | 메모리 | 128MB |
 | 제한시간 | 5초 |
 | 역할 | `mum-mu-image-lambda-role` |
+| 현재 버전 | `:1` (CloudFront 연결) |
 
 **역할**: URL 쿼리 파라미터(w, h, q, f) 정규화 + 캐시 키 설정
 
@@ -87,11 +88,12 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 | 항목 | 값 |
 |------|-----|
-| 런타임 | Node.js 20.x |
+| 런타임 | Node.js 20.x (→ 22.x 업데이트 예정) |
 | 아키텍처 | x86_64 |
 | 메모리 | 512MB |
 | 제한시간 | 30초 |
 | 역할 | `mum-mu-image-lambda-role` |
+| 현재 버전 | `:6` (CloudFront 연결) |
 
 **역할**: S3에서 받은 원본 이미지를 sharp로 리사이징 후 반환
 
@@ -115,6 +117,19 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 ### 오리진 액세스 설정 (OAC)
 - Origin Access Control 생성 → CloudFront만 S3 접근 허용
 - OAC 생성 후 S3 버킷 정책에 자동 추가 (콘솔에서 안내)
+
+### 오리진 요청 정책 (커스텀 생성)
+
+**정책명**: `mum-mu-cdn-origin-request-policy`
+**ID**: `e0b0a552-2157-41de-8118-ae54c4d27683`
+
+| 항목 | 값 |
+|------|-----|
+| 쿼리 파라미터 전달 | `w`, `h`, `q`, `f`, `t` |
+| 헤더 전달 | 없음 |
+| 쿠키 전달 | 없음 |
+
+> origin-response Lambda가 `request.querystring`으로 리사이징 파라미터를 읽으려면 반드시 필요
 
 ### 캐시 정책 (커스텀 생성)
 
@@ -176,13 +191,16 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 - [x] IAM 역할 `mum-mu-image-lambda-role` 생성
 - [x] S3 버킷 `mummu-cdn-prod` 생성 (퍼블릭 액세스 차단)
-- [x] Lambda `mum-mu-cdn-viewer-request` 생성 (us-east-1) — ARN: `arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-viewer-request`, 버전 1 발행
-- [x] Lambda `mum-mu-cdn-origin-response` 생성 (us-east-1) — ARN: `arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-origin-response`, 버전 1 발행
+- [x] Lambda `mum-mu-cdn-viewer-request` 생성 (us-east-1) — ARN: `arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-viewer-request`, 현재 버전 `:1`
+- [x] Lambda `mum-mu-cdn-origin-response` 생성 (us-east-1) — ARN: `arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-origin-response`, 현재 버전 `:6`
 - [x] OAC 생성 — ID: `E1S709V8VVFDYT` (mummu-cdn-oac)
 - [x] 캐시 정책 생성 — ID: `2a0b555e-60fe-4cfb-85cc-ab937527725f` (mum-mu-cdn-cache-policy)
 - [x] CloudFront 배포 생성 — ID: `E1ZA933STH7KR`, 도메인: `d25wtr9djyu8hg.cloudfront.net`
 - [x] S3 버킷 정책에 OAC ARN 추가 (CloudFront 배포 ARN으로 제한)
-- [x] Lambda@Edge 버전 1 CloudFront에 연결 (viewer-request, origin-response)
+- [x] Origin Request Policy 생성 — ID: `e0b0a552-2157-41de-8118-ae54c4d27683` (w, h, q, f, t 전달)
+- [x] IAM 역할 `mum-mu-image-lambda-role`에 S3 읽기 권한 추가 (`S3ReadOriginImages` 인라인 정책, `mummu-cdn-prod/*`)
+- [x] Lambda@Edge CloudFront 연결 (viewer-request:1, origin-response:6)
+- [x] `cdn.mum-mu.com` 동작 확인 완료 (리사이징 + webp 변환 + EXIF 방향 자동 적용)
 - [x] Route 53 `cdn.mum-mu.com` A 레코드 추가 (CloudFront 알리아스)
 - [x] GitHub Actions IAM 역할 권한 추가 (`mummu-cdn-deploy-policy` → `mummu-github-actions-role`)
 

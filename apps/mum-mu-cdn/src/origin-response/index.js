@@ -36,7 +36,16 @@ exports.handler = async (event, _, callback) => {
   const { request, response } = event.Records[0].cf;
   const params = new URLSearchParams(request.querystring);
 
+  console.log(
+    "<< request: >>",
+    JSON.stringify({
+      uri: request.uri,
+      querystring: request.querystring,
+      headers: request.headers,
+    }),
+  );
   if (!params.get("w") && !params.get("h")) {
+    console.log("<< out: >>");
     return callback(null, response);
   }
 
@@ -69,6 +78,7 @@ exports.handler = async (event, _, callback) => {
     const bodyBuffer = Buffer.concat(chunks);
 
     const buffer = await sharp(bodyBuffer)
+      .rotate()
       .resize(width, height, { fit })
       .toFormat(format, { quality })
       .toBuffer();

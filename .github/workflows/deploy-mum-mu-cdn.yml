@@ -62,7 +62,7 @@ jobs:
             --entrypoint /bin/bash \
             -v ${{ github.workspace }}/apps/mum-mu-cdn/src:/workspace \
             public.ecr.aws/lambda/nodejs:20 \
-            -c "cd /workspace/origin-response && rm -rf node_modules && npm install && cd /workspace && zip -r origin-response.zip origin-response/"
+            -c "yum install -y zip -q && cd /workspace/origin-response && rm -rf node_modules && npm install && cd /workspace && zip -r origin-response.zip origin-response/"
 
       # Lambda 코드 업데이트 ($LATEST에 반영, 아직 배포 안 됨)
       - name: Update viewer-request function code

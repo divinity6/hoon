@@ -50,9 +50,10 @@ jobs:
           aws lambda update-function-configuration --function-name mum-mu-cdn-origin-response --runtime nodejs22.x --region us-east-1
 
       # viewer-request는 외부 의존성 없음 (node_modules 불필요)
+      # zip은 viewer-request/ 안에서 실행 → index.js가 zip 루트에 위치 (핸들러: index.handler)
       - name: Package viewer-request
-        working-directory: apps/mum-mu-cdn/src
-        run: zip -r viewer-request.zip viewer-request/
+        working-directory: apps/mum-mu-cdn/src/viewer-request
+        run: zip -r ../viewer-request.zip .
 
       # Dockerfile.build: Lambda(Amazon Linux) 이미지 안에서 npm install + zip 생성
       # → Ubuntu 호스트에서 빌드하면 sharp 바이너리 GLIBC 불일치로 Lambda 실행 실패

@@ -47,10 +47,12 @@ jobs:
       # Ubuntu와 Amazon Linux는 GLIBC 버전이 달라 호환 안 됨 → Lambda 이미지로 빌드
       # nodejs:20 이미지로 빌드 — sharp가 N-API 기반이라 nodejs22.x 런타임에서도 동작
       # nodejs:22 이미지로 빌드 시 sharp 바이너리 로딩 실패 확인됨
+      # --user: Docker가 root로 설치하면 runner가 zip할 때 권한 문제 발생 → 현재 유저로 실행
       - name: Install origin-response dependencies (Lambda-compatible)
         run: |
           rm -rf ${{ github.workspace }}/apps/mum-mu-cdn/src/origin-response/node_modules
           docker run --rm --platform linux/amd64 \
+            --user $(id -u):$(id -g) \
             --entrypoint npm \
             -v ${{ github.workspace }}/apps/mum-mu-cdn/src/origin-response:/var/task \
             public.ecr.aws/lambda/nodejs:20 \

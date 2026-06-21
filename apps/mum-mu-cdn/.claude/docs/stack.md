@@ -21,17 +21,20 @@ Lambda@Edge 실행 환경은 Amazon Linux 2023이므로 로컬 macOS 또는 Ubun
 
 ### 로컬 수동 빌드 (긴급 시)
 ```bash
-# origin-response 디렉토리에서 실행
-cd apps/mum-mu-cdn/src/origin-response
-rm -rf node_modules
-# --platform linux/amd64 필수 — M1/M2 Mac에서 생략하면 arm64 바이너리 설치됨
-docker run --rm --platform linux/amd64 --entrypoint npm \
-  -v $(pwd):/var/task public.ecr.aws/lambda/nodejs:20 install --prefix /var/task
-zip -r ../origin-response.zip .
+# origin-response: Dockerfile.build로 빌드 (Amazon Linux 환경 필수)
+cd apps/mum-mu-cdn
+docker build -f Dockerfile.build -t cdn-origin-response-build .
+id=$(docker create cdn-origin-response-build)
+docker cp $id:/build/origin-response.zip src/origin-response.zip
+docker rm $id
+
+# viewer-request: 의존성 없음 — viewer-request/ 안에서 zip 실행
+cd apps/mum-mu-cdn/src/viewer-request
+zip -r ../viewer-request.zip .
 ```
 
-> `zip -r ../origin-response.zip .` 처럼 **origin-response/ 안에서** zip 실행 필수
-> — `index.handler` 핸들러가 zip 루트의 `index.js`를 찾기 때문
+> **zip은 반드시 각 함수 디렉토리 안에서 실행** — `index.handler`가 zip 루트의 `index.js`를 찾기 때문
+> 부모 디렉토리에서 `zip -r viewer-request.zip viewer-request/` 하면 `viewer-request/index.js`로 묶여서 실패
 
 ## Lambda@Edge 트리거
 | 트리거 | 역할 | 메모리 | 제한시간 |
@@ -46,25 +49,25 @@ zip -r ../origin-response.zip .
 
 ### 수동 배포 (긴급 시)
 ```bash
-# origin-response: Dockerfile.build로 빌드
+# 1. origin-response 빌드 (Dockerfile.build 사용)
 cd apps/mum-mu-cdn
 docker build -f Dockerfile.build -t cdn-origin-response-build .
 id=$(docker create cdn-origin-response-build)
 docker cp $id:/build/origin-response.zip src/origin-response.zip
 docker rm $id
 
-# viewer-request: 의존성 없음, 바로 zip (viewer-request/ 안에서 실행)
+# 2. viewer-request 빌드 (viewer-request/ 안에서 zip)
 cd apps/mum-mu-cdn/src/viewer-request
 zip -r ../viewer-request.zip .
 
-# Lambda 코드 업데이트 (us-east-1) — update 후 wait 필수 (ResourceConflictException 방지)
+# 3. Lambda 코드 업데이트 — update 후 wait 필수 (ResourceConflictException 방지)
 cd apps/mum-mu-cdn/src
 aws lambda update-function-code --function-name mum-mu-cdn-viewer-request --zip-file fileb://viewer-request.zip --region us-east-1
 aws lambda wait function-updated --function-name mum-mu-cdn-viewer-request --region us-east-1
 aws lambda update-function-code --function-name mum-mu-cdn-origin-response --zip-file fileb://origin-response.zip --region us-east-1
 aws lambda wait function-updated --function-name mum-mu-cdn-origin-response --region us-east-1
 
-# 버전 발행
+# 4. 버전 발행
 aws lambda publish-version --function-name mum-mu-cdn-viewer-request --region us-east-1
 aws lambda publish-version --function-name mum-mu-cdn-origin-response --region us-east-1
 ```

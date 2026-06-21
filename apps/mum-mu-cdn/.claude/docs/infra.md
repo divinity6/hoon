@@ -78,7 +78,7 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 | 메모리 | 128MB |
 | 제한시간 | 5초 |
 | 역할 | `mum-mu-image-lambda-role` |
-| 현재 버전 | `:9` (CloudFront 연결) |
+| 현재 버전 | `:12` (CloudFront 연결) |
 
 **역할**: URL 쿼리 파라미터(w, h, q, f) 정규화 + 캐시 키 설정
 
@@ -93,7 +93,7 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 | 메모리 | 512MB |
 | 제한시간 | 30초 |
 | 역할 | `mum-mu-image-lambda-role` |
-| 현재 버전 | `:13` (CloudFront 연결) |
+| 현재 버전 | `:16` (CloudFront 연결) |
 
 **역할**: S3에서 받은 원본 이미지를 sharp로 리사이징 후 반환
 
@@ -224,11 +224,12 @@ arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-origin-response:*
 - [x] GitHub Actions IAM 역할 권한 추가 (`mummu-cdn-deploy-policy` v5 → `mummu-github-actions-role`)
   - Lambda 7개 액션 + 버전 ARN 포함 (AddPermission, UpdateFunctionConfiguration, EnableReplication* 추가)
   - CloudFront 4개 액션
-- [x] GitHub Actions 워크플로우 자동 배포 완성 — viewer-request:9, origin-response:13, 동작 확인 완료
+- [x] GitHub Actions 워크플로우 자동 배포 완성 — viewer-request:12, origin-response:16, 동작 확인 완료
   - `Dockerfile.build` 추가: Lambda(Amazon Linux 2023) 환경에서 npm install + zip 빌드
   - sharp 바이너리 호환 문제 해결 (Ubuntu GLIBC vs Amazon Linux GLIBC)
   - Lambda 런타임 Node.js 22.x 업데이트 완료
   - `aws lambda wait function-updated` 추가 (ResourceConflictException 방지)
+  - viewer-request / origin-response 모두 zip을 함수 디렉토리 안에서 실행 (`index.handler` → zip 루트에 `index.js` 필요)
 
 ---
 

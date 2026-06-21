@@ -49,9 +49,10 @@ jobs:
         working-directory: apps/mum-mu-cdn/src
         run: |
           docker run --rm --platform linux/amd64 \
+            --entrypoint npm \
             -v ${{ github.workspace }}/apps/mum-mu-cdn/src/origin-response:/var/task \
             public.ecr.aws/lambda/nodejs:22 \
-            npm install --prefix /var/task
+            install --prefix /var/task
 
       # Lambda 런타임 업데이트 (코드 업데이트와 별개로 설정 변경 필요)
       - name: Update Lambda runtime to nodejs22.x

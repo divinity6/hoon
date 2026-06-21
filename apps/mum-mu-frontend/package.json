@@ -12,6 +12,7 @@
     "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
+    "@hoon/aws": "workspace:^",
     "@hoon/ui": "workspace:*",
     "@hoon/utils": "workspace:*",
     "next": "16.2.1",

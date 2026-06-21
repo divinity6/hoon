@@ -46,13 +46,13 @@ jobs:
       # sharp는 Lambda(Amazon Linux) 환경 전용 바이너리 필요
       # Ubuntu와 Amazon Linux는 GLIBC 버전이 달라 호환 안 됨 → Lambda 이미지로 빌드
       - name: Install origin-response dependencies (Lambda-compatible)
-        working-directory: apps/mum-mu-cdn/src
         run: |
+          rm -rf ${{ github.workspace }}/apps/mum-mu-cdn/src/origin-response/node_modules
           docker run --rm --platform linux/amd64 \
-            --entrypoint npm \
+            --entrypoint /bin/sh \
             -v ${{ github.workspace }}/apps/mum-mu-cdn/src/origin-response:/var/task \
             public.ecr.aws/lambda/nodejs:22 \
-            install --prefix /var/task
+            -c "cd /var/task && npm install"
 
       # Lambda 런타임 업데이트 (코드 업데이트와 별개로 설정 변경 필요)
       - name: Update Lambda runtime to nodejs22.x

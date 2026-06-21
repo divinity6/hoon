@@ -34,9 +34,14 @@ COPY --from=deps /app/apps/mum-mu-frontend/node_modules ./apps/mum-mu-frontend/n
 # packages/config의 devDependencies(@playwright/test 등) 타입 체크를 위해 복사
 COPY --from=deps /app/packages/config/node_modules ./packages/config/node_modules
 
-# 전체 소스 복사 후 빌드
-# output: 'standalone' 설정으로 apps/mum-mu-frontend/.next/standalone 에 실행 파일 생성
+# 전체 소스 복사
 COPY . .
+
+# workspace 패키지 중 빌드가 필요한 것 먼저 빌드 (dist/ 생성)
+# @hoon/aws는 tsup으로 컴파일된 dist/가 있어야 import 가능
+RUN pnpm --filter @hoon/aws build
+
+# output: 'standalone' 설정으로 apps/mum-mu-frontend/.next/standalone 에 실행 파일 생성
 RUN pnpm --filter @hoon/mum-mu-frontend build
 
 # ─── runner ──────────────────────────────────────────────────────

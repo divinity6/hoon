@@ -15,7 +15,7 @@ apps/mum-mu-cdn      → @hoon/mum-mu-cdn (Lambda@Edge 이미지 CDN, cdn.mum-mu
 packages/ui       → @hoon/ui (공유 React 컴포넌트, shadcn 스타일)
 packages/utils    → @hoon/utils (cn, formatDate 등 순수 TS 유틸)
 packages/config   → @hoon/config (tsconfig, eslint, tailwind CSS 공유)
-packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation 등)
+packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation, S3 Presigned URL 등)
 ```
 
 ## 커밋 컨벤션

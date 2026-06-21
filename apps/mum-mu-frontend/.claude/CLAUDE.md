@@ -5,18 +5,27 @@
 ## 구조
 ```
 app/
-├── layout.tsx       → 루트 레이아웃
-├── page.tsx         → 메인 페이지
-├── sample/          → 샘플 페이지 (배포 확인용)
-└── globals.css      → Tailwind 전역 스타일
-e2e/                 → Playwright e2e 테스트
+├── layout.tsx              → 루트 레이아웃
+├── page.tsx                → 메인 페이지
+├── sample/                 → 샘플 페이지 (배포 확인용)
+├── globals.css             → Tailwind 전역 스타일
+├── api/upload/presigned/   → S3 Presigned URL 발급 API (POST)
+└── example/upload/         → S3 이미지 업로드 샘플 페이지
+e2e/                        → Playwright e2e 테스트
 ```
 
 ## 주요 설정
 - `next.config.ts` — `output: 'standalone'`, `@hoon/ui`, `@hoon/utils` transpile
+  - `@hoon/aws`는 `transpilePackages` 불필요 — tsup으로 이미 컴파일된 `dist/` 사용
 - `eslint.config.mjs` — flat config, eslint-config-next + prettier + @hoon/config/eslint rules
 - `postcss.config.mjs` — Tailwind CSS v4
 - Dockerfile — 루트 기준 multi-stage 빌드 (standalone 출력)
+  - `packages/aws` 포함 workspace 패키지 전체를 Docker 내부에서 번들링 (CodeArtifact 불필요)
+
+## 의존 패키지
+- `@hoon/ui` — 공유 컴포넌트 (transpilePackages)
+- `@hoon/utils` — 순수 TS 유틸 (transpilePackages)
+- `@hoon/aws` — AWS SDK 유틸 (API 라우트에서 서버사이드 사용)
 
 ## 스타일링
 - `globals.css`에서만 `@import "tailwindcss"` 선언
@@ -25,8 +34,9 @@ e2e/                 → Playwright e2e 테스트
 
 ## 개발 서버
 ```bash
-pnpm dev  # Turbopack 사용
+pnpm dev  # webpack 모드 (--webpack 플래그)
 ```
+> Turbopack은 pnpm 모노레포 환경에서 주기적으로 패닉 발생 → `next dev --webpack`으로 고정
 
 ## 빌드/린트
 ```bash

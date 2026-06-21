@@ -73,12 +73,12 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 | 항목 | 값 |
 |------|-----|
-| 런타임 | Node.js 20.x (→ 22.x 업데이트 예정) |
+| 런타임 | Node.js 22.x |
 | 아키텍처 | x86_64 |
 | 메모리 | 128MB |
 | 제한시간 | 5초 |
 | 역할 | `mum-mu-image-lambda-role` |
-| 현재 버전 | `:1` (CloudFront 연결) |
+| 현재 버전 | `:9` (CloudFront 연결) |
 
 **역할**: URL 쿼리 파라미터(w, h, q, f) 정규화 + 캐시 키 설정
 
@@ -88,12 +88,12 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 | 항목 | 값 |
 |------|-----|
-| 런타임 | Node.js 20.x (→ 22.x 업데이트 예정) |
+| 런타임 | Node.js 22.x |
 | 아키텍처 | x86_64 |
 | 메모리 | 512MB |
 | 제한시간 | 30초 |
 | 역할 | `mum-mu-image-lambda-role` |
-| 현재 버전 | `:6` (CloudFront 연결) |
+| 현재 버전 | `:13` (CloudFront 연결) |
 
 **역할**: S3에서 받은 원본 이미지를 sharp로 리사이징 후 반환
 
@@ -167,23 +167,42 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 
 ## 6. GitHub Actions IAM 역할 권한 추가
 
-기존 `mummu-github-actions-role`에 아래 권한 추가 필요.
+**역할명**: `mummu-github-actions-role`
+**정책명**: `mummu-cdn-deploy-policy` (현재 버전: v5)
 
-```json
-{
-  "Effect": "Allow",
-  "Action": [
-    "lambda:UpdateFunctionCode",
-    "lambda:PublishVersion",
-    "lambda:GetFunction",
-    "lambda:GetFunctionConfiguration",
-    "cloudfront:GetDistribution",
-    "cloudfront:UpdateDistribution",
-    "cloudfront:CreateInvalidation"
-  ],
-  "Resource": "*"
-}
+### Lambda 권한
+
+| Action | 설명 |
+|--------|------|
+| `lambda:UpdateFunctionCode` | 코드 zip 업로드 |
+| `lambda:PublishVersion` | 버전 게시 |
+| `lambda:GetFunction` | 함수 정보 조회 |
+| `lambda:GetFunctionConfiguration` | 함수 설정 조회 |
+| `lambda:AddPermission` | CloudFront 호출 권한 부여 (버전별) |
+| `lambda:UpdateFunctionConfiguration` | 런타임 업데이트 |
+| `lambda:EnableReplication*` | CloudFront가 Lambda를 엣지 리전으로 복제 |
+
+**리소스**: 함수 ARN + 버전 ARN 모두 포함
 ```
+arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-viewer-request
+arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-viewer-request:*
+arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-origin-response
+arn:aws:lambda:us-east-1:730307442323:function:mum-mu-cdn-origin-response:*
+```
+
+> `lambda:AddPermission`은 특정 버전(`:3`, `:4` 등)에 실행되므로 버전 ARN(`:*`) 필수
+> `lambda:EnableReplication*`은 `cloudfront:UpdateDistribution` 시 내부적으로 호출됨 — 없으면 AccessDenied
+
+### CloudFront 권한
+
+| Action | 설명 |
+|--------|------|
+| `cloudfront:GetDistribution` | 배포 정보 조회 |
+| `cloudfront:GetDistributionConfig` | 배포 설정 조회 |
+| `cloudfront:UpdateDistribution` | Lambda@Edge 버전 ARN 교체 |
+| `cloudfront:CreateInvalidation` | 캐시 무효화 |
+
+**리소스**: `*`
 
 ---
 
@@ -202,7 +221,14 @@ Lambda@Edge는 일반 Lambda와 달리 `edgelambda.amazonaws.com`도 신뢰 관�
 - [x] Lambda@Edge CloudFront 연결 (viewer-request:1, origin-response:6)
 - [x] `cdn.mum-mu.com` 동작 확인 완료 (리사이징 + webp 변환 + EXIF 방향 자동 적용)
 - [x] Route 53 `cdn.mum-mu.com` A 레코드 추가 (CloudFront 알리아스)
-- [x] GitHub Actions IAM 역할 권한 추가 (`mummu-cdn-deploy-policy` → `mummu-github-actions-role`)
+- [x] GitHub Actions IAM 역할 권한 추가 (`mummu-cdn-deploy-policy` v5 → `mummu-github-actions-role`)
+  - Lambda 7개 액션 + 버전 ARN 포함 (AddPermission, UpdateFunctionConfiguration, EnableReplication* 추가)
+  - CloudFront 4개 액션
+- [x] GitHub Actions 워크플로우 자동 배포 완성 — viewer-request:9, origin-response:13, 동작 확인 완료
+  - `Dockerfile.build` 추가: Lambda(Amazon Linux 2023) 환경에서 npm install + zip 빌드
+  - sharp 바이너리 호환 문제 해결 (Ubuntu GLIBC vs Amazon Linux GLIBC)
+  - Lambda 런타임 Node.js 22.x 업데이트 완료
+  - `aws lambda wait function-updated` 추가 (ResourceConflictException 방지)
 
 ---
 

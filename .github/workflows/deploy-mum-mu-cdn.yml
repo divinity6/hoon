@@ -43,12 +43,6 @@ jobs:
         with:
           node-version: '22'
 
-      # Ubuntu(x86_64 Linux)에서 npm install하면 Amazon Linux 호환 sharp 바이너리 생성
-      # macOS와 달리 Docker 불필요 — 둘 다 Linux x86_64이기 때문
-      - name: Install origin-response dependencies
-        working-directory: apps/mum-mu-cdn/src/origin-response
-        run: npm install
-
       # Lambda 런타임 업데이트 (코드 업데이트와 별개로 설정 변경 필요)
       - name: Update Lambda runtime to nodejs22.x
         run: |
@@ -60,18 +54,32 @@ jobs:
         working-directory: apps/mum-mu-cdn/src
         run: zip -r viewer-request.zip viewer-request/
 
-      - name: Package origin-response
-        working-directory: apps/mum-mu-cdn/src
-        run: zip -r origin-response.zip origin-response/
+      # Dockerfile.build: Lambda(Amazon Linux) 이미지 안에서 npm install + zip 생성
+      # → Ubuntu 호스트에서 빌드하면 sharp 바이너리 GLIBC 불일치로 Lambda 실행 실패
+      - name: Package origin-response (Lambda-compatible)
+        working-directory: apps/mum-mu-cdn
+        run: |
+          docker build -f Dockerfile.build -t cdn-origin-response-build .
+          id=$(docker create cdn-origin-response-build)
+          docker cp $id:/build/origin-response.zip src/origin-response.zip
+          docker rm $id
 
       # Lambda 코드 업데이트 ($LATEST에 반영, 아직 배포 안 됨)
       - name: Update viewer-request function code
         working-directory: apps/mum-mu-cdn/src
         run: aws lambda update-function-code --function-name mum-mu-cdn-viewer-request --zip-file fileb://viewer-request.zip --region us-east-1
 
+      # update-function-code 완료 전에 publish-version 실행 시 ResourceConflictException 발생 — 완료 대기 필수
+      - name: Wait for viewer-request update
+        run: aws lambda wait function-updated --function-name mum-mu-cdn-viewer-request --region us-east-1
+
       - name: Update origin-response function code
         working-directory: apps/mum-mu-cdn/src
         run: aws lambda update-function-code --function-name mum-mu-cdn-origin-response --zip-file fileb://origin-response.zip --region us-east-1
+
+      - name: Wait for origin-response update
+        run: aws lambda wait function-updated --function-name mum-mu-cdn-origin-response --region us-east-1
+
 
       # 버전 발행 — Lambda@Edge는 $LATEST 사용 불가, 반드시 게시된 버전 ARN 필요
       - name: Publish viewer-request version

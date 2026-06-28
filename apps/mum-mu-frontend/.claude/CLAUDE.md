@@ -10,7 +10,7 @@ app/
 ├── sample/                 → 샘플 페이지 (배포 확인용)
 ├── globals.css             → Tailwind 전역 스타일
 ├── api/upload/presigned/   → S3 Presigned URL 발급 API (POST)
-└── example/upload/         → S3 이미지 업로드 샘플 페이지
+└── sample/upload/          → S3 이미지 업로드 샘플 페이지
 e2e/                        → Playwright e2e 테스트
 ```
 

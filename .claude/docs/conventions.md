@@ -1,5 +1,20 @@
 # 컨벤션
 
+## 코드 작성 규칙
+- TypeScript `any` 사용 금지
+- `if` 문은 단일 라인이라도 항상 중괄호 사용
+  ```js
+  // ❌
+  if (f) normalized.set("f", f);
+  // ✅
+  if (f) {
+    normalized.set("f", f);
+  }
+  ```
+- 주석 규칙:
+  - **공유 패키지 export 함수** (`@hoon/aws`, `@hoon/utils`, `@hoon/ui`) → JSDoc 필수 (역할, @param, @returns)
+  - **앱 내부 함수** (`mum-mu-frontend`, `mum-mu-cdn` 등) → WHY가 비명백할 때만 인라인 주석
+
 ## 컴포넌트 추가
 - `packages/ui/src/components/` 에 추가
 - Radix UI + CVA + `cn()` 조합

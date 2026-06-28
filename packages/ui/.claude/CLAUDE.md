@@ -25,6 +25,7 @@ const variants = cva('base-class', {
 - tsconfig: `../../packages/config/tsconfig/react-library.json`
 
 ## 배포 (CodeArtifact)
+- `private` 필드 없음 → CodeArtifact publish 대상 (`@hoon/aws`, `@hoon/config`는 `private: true`라 제외)
 - 현재 퍼블리시 버전: `0.1.1`
 - 배포 전 `package.json` 버전 bump 필수 (같은 버전 덮어쓰기 불가)
 - GitHub Actions → **Publish Packages to CodeArtifact** → `main` 브랜치로 수동 실행

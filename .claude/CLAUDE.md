@@ -46,7 +46,7 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation, S3 Pr
 ## 코드 작성 규칙
 - TypeScript `any` 사용 금지
 - 답변은 항상 한국어로
-- `if` 문은 단일 라인이라도 항상 중괄호 사용
+- 세부 규칙은 [.claude/docs/conventions.md](.claude/docs/conventions.md) 참고
   ```js
   // ❌
   if (f) normalized.set("f", f);
@@ -73,7 +73,7 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation, S3 Pr
 | 문서 | 설명 |
 |------|------|
 | [.claude/docs/stack.md](.claude/docs/stack.md) | 공통 기술 스택, 코드 품질 도구, 앱별 스택 링크 |
-| [.claude/docs/conventions.md](.claude/docs/conventions.md) | 컴포넌트/유틸 추가 방법, 스타일링 규칙 |
+| [.claude/docs/conventions.md](.claude/docs/conventions.md) | 컴포넌트/유틸 추가 방법, 스타일링 규칙, 코드 작성 규칙 |
 | [.claude/docs/infra.md](.claude/docs/infra.md) | AWS 구조, EC2 구성, 브랜치 전략, 배포 파이프라인 |
 | [.claude/docs/decisions.md](.claude/docs/decisions.md) | 추후 검토가 필요한 미결정 사항 목록 |
 | [.claude/docs/roadmap.md](.claude/docs/roadmap.md) | 프로젝트 로드맵 (완료/예정 항목, AI 챗봇 설계) |

@@ -13,5 +13,10 @@
     "turbo": "^2.8.20",
     "typescript": "^5.9.3"
   },
-  "packageManager": "pnpm@9.0.0"
+  "packageManager": "pnpm@9.0.0",
+  "pnpm": {
+    "overrides": {
+      "@smithy/types": "4.14.4"
+    }
+  }
 }

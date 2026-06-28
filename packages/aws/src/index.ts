@@ -1,2 +1,2 @@
 export { invalidateCloudFrontCache } from "./cloudfront";
-export { getPresignedUploadUrl } from "./s3";
+export { getPresignedUploadUrl, listUploadedImages } from "./s3";

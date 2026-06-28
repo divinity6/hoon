@@ -36,16 +36,7 @@ exports.handler = async (event, _, callback) => {
   const { request, response } = event.Records[0].cf;
   const params = new URLSearchParams(request.querystring);
 
-  console.log(
-    "<< request: >>",
-    JSON.stringify({
-      uri: request.uri,
-      querystring: request.querystring,
-      headers: request.headers,
-    }),
-  );
-  if (!params.get("w") && !params.get("h")) {
-    console.log("<< out: >>");
+  if (!params.get("w") && !params.get("h") && !params.get("f") && !params.get("t")) {
     return callback(null, response);
   }
 

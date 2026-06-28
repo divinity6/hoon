@@ -28,7 +28,7 @@ exports.handler = (event, _, callback) => {
   const request = event.Records[0].cf.request;
   const params = new URLSearchParams(request.querystring);
 
-  if (!params.get("w") && !params.get("h")) {
+  if (!params.get("w") && !params.get("h") && !params.get("f") && !params.get("t")) {
     return callback(null, request);
   }
 

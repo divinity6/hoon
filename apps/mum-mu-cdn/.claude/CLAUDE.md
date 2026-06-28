@@ -26,6 +26,10 @@ https://cdn.mum-mu.com/photo.jpg?w=300&h=200&q=80&f=webp
 | `h` | height (px) | 원본 |
 | `q` | quality (1–100) | 80 |
 | `f` | format (webp / jpeg / png) | 원본 포맷 |
+| `t` | fit type (contain / cover / fill / inside / outside) | contain |
+
+- `w`, `h` 없이 `f` 또는 `t` 만 단독으로도 동작함
+- 포맷 변환 시 `Content-Disposition: inline; filename="파일명.변환포맷"` 헤더 포함 (브라우저 저장 시 변환된 확장자로 제안)
 
 ## Lambda@Edge 제약사항
 - **반드시 us-east-1에 배포** (Lambda@Edge 요건)

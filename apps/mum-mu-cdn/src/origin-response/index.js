@@ -75,6 +75,8 @@ exports.handler = async (event, _, callback) => {
       .toBuffer();
 
     const contentType = format === "jpeg" ? "image/jpeg" : `image/${format}`;
+    const baseName = imageName.split("/").pop();
+    const ext = format === "jpeg" ? "jpg" : format;
 
     response.status = "200";
     response.body = buffer.toString("base64");
@@ -82,6 +84,9 @@ exports.handler = async (event, _, callback) => {
     response.headers["content-type"] = [{ key: "Content-Type", value: contentType }];
     response.headers["cache-control"] = [
       { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+    ];
+    response.headers["content-disposition"] = [
+      { key: "Content-Disposition", value: `inline; filename="${baseName}.${ext}"` },
     ];
 
     return callback(null, response);

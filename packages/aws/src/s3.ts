@@ -41,6 +41,8 @@ export async function getPresignedUploadUrl(key: string, contentType: string) {
  *
  * uploads/ 프리픽스 하위 객체를 최신순으로 반환한다.
  * 최대 1000개 (ListObjectsV2 기본 제한) — 페이지네이션 필요 시 ContinuationToken 사용.
+ *
+ * @returns S3 키와 CDN URL 쌍의 배열 (최신 업로드 순)
  */
 export async function listUploadedImages(): Promise<{ key: string; cdnUrl: string }[]> {
   const command = new ListObjectsV2Command({

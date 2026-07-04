@@ -47,8 +47,13 @@ git checkout -b release/<앱명>/<버전>
 git push origin release/<앱명>/<버전>
 ```
 
-### 5. GitHub Actions 확인 (LLM 판단)
-사용자에게 Actions 탭 확인 요청. 실패 시 에러 로그 원인 분류하여 보고.
+### 5. GitHub Actions 확인 (규칙 기반)
+```bash
+gh run list --branch release/<앱명>/<버전> --limit 1   # run ID 확인
+gh run watch <run-id> --exit-status                    # 완료까지 대기
+```
+- `gh` 미설치/미인증 시 폴백: 사용자에게 Actions 탭 확인 요청
+- 실패 시 `gh run view <run-id> --log-failed`로 에러 로그 확인 후 원인 분류하여 보고 (LLM 판단)
 
 ### 6. 배포 완료 확인 (규칙 기반)
 WebFetch로 서비스 URL 접속 확인.

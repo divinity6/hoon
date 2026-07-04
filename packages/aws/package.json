@@ -6,7 +6,9 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsup",
-    "dev": "tsup --watch"
+    "dev": "tsup --watch",
+    "lint": "eslint src/",
+    "type-check": "tsc --noEmit"
   },
   "dependencies": {
     "@aws-sdk/client-cloudfront": "^3.0.0",
@@ -15,6 +17,7 @@
   },
   "devDependencies": {
     "@hoon/config": "workspace:*",
+    "eslint": "^9",
     "tsup": "^8.0.0",
     "typescript": "^5"
   }

@@ -53,8 +53,11 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation, S3 Pr
 ## 하네스 구성
 - `.claude/settings.json` — 공유 설정 (훅 + 프로젝트 공통 권한, git 커밋 대상)
 - `.claude/settings.local.json` — 개인 설정 (SSH/로컬 경로 권한 등, gitignore 대상)
-- `.claude/hooks/` — 훅 스크립트 (PostToolUse 포맷/린트, SessionStart 세션 파일)
-- `.claude/commands/` — 슬래시 커맨드 (deploy, new-app, new-package, stage, doc-update)
+- `.claude/hooks/` — 훅 스크립트
+  - `guard-deploy.sh` (PreToolUse) — git push/변경성 aws/ssh·scp/docker push 명령에 사용자 확인 강제
+  - `format-and-lint.sh` (PostToolUse) — 수정 파일 Prettier 포맷 + 파일 단위 ESLint 피드백
+  - `session-start.sh` (SessionStart) — 세션 파일 생성 + 내용 컨텍스트 주입
+- `.claude/skills/<이름>/SKILL.md` — 스킬 (deploy, new-app, new-package, stage, doc-update)
 
 ## 작업 규칙
 - 세션 시작 시 `.claude/docs/sessions/오늘날짜.md` + `roadmap.md` 읽고 작업 목표 브리핑 후 진행

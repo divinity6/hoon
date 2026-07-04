@@ -1,7 +1,6 @@
 ---
-name: deploy
-description: 앱을 빌드 검증 후 release 브랜치로 배포한다
-triggers: 배포, deploy, 릴리즈, release
+description: 앱을 빌드 검증 후 release 브랜치로 배포한다. 배포, 릴리즈 요청 시 사용.
+argument-hint: <앱명> <버전>
 ---
 
 배포를 진행한다. 체크포인트를 순서대로 반드시 실행할 것. 단계를 건너뛰지 말 것.

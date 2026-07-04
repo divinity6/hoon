@@ -1,7 +1,6 @@
 ---
-name: new-package
-description: 새 패키지를 생성하고 프로젝트에 연결한다
-triggers: 패키지 추가, new package, 패키지 생성
+description: 새 패키지를 생성하고 프로젝트에 연결한다. 패키지 추가/생성 요청 시 사용.
+argument-hint: <패키지명>
 ---
 
 새 패키지를 추가한다. 체크포인트를 순서대로 반드시 실행할 것.

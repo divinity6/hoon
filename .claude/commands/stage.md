@@ -1,7 +1,5 @@
 ---
-name: stage
-description: 변경된 파일 목록을 보여주고 확인 후 스테이징한다
-triggers: 스테이징, stage, git add
+description: 변경된 파일 목록을 보여주고 확인 후 스테이징한다. 스테이징, git add 요청 시 사용.
 ---
 
 변경된 파일을 확인하고 스테이징한다.

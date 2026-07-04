@@ -31,7 +31,9 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation, S3 Pr
 - `.github/workflows/deploy-<앱명>.yml` 추가 (`release/<앱명>/**` 트리거)
 - `apps/<앱명>/.claude/CLAUDE.md` 작성
 - `apps/<앱명>/.claude/docs/stack.md` 작성
+- `apps/<앱명>/.claude/docs/infra.md` 작성
 - Dockerfile에 필요한 packages 복사 라인 추가
+- 루트 `.claude/CLAUDE.md`의 패키지 구조 / 앱·패키지별 문서 목차 표 갱신
 
 ## 명령어 안내 규칙
 - 사용자에게 실행할 명령어를 알려줄 때는 `/Users/hoon/web/portfolio/hoon/tmp_cmd.sh` 에 작성할 것
@@ -47,14 +49,12 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation, S3 Pr
 - TypeScript `any` 사용 금지
 - 답변은 항상 한국어로
 - 세부 규칙은 [.claude/docs/conventions.md](.claude/docs/conventions.md) 참고
-  ```js
-  // ❌
-  if (f) normalized.set("f", f);
-  // ✅
-  if (f) {
-    normalized.set("f", f);
-  }
-  ```
+
+## 하네스 구성
+- `.claude/settings.json` — 공유 설정 (훅 + 프로젝트 공통 권한, git 커밋 대상)
+- `.claude/settings.local.json` — 개인 설정 (SSH/로컬 경로 권한 등, gitignore 대상)
+- `.claude/hooks/` — 훅 스크립트 (PostToolUse 포맷/린트, SessionStart 세션 파일)
+- `.claude/commands/` — 슬래시 커맨드 (deploy, new-app, new-package, stage, doc-update)
 
 ## 작업 규칙
 - 세션 시작 시 `.claude/docs/sessions/오늘날짜.md` + `roadmap.md` 읽고 작업 목표 브리핑 후 진행

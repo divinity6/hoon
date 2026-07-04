@@ -1,7 +1,6 @@
 ---
-name: new-app
-description: 새 앱을 생성하고 배포 파이프라인까지 연결한다
-triggers: 앱 추가, new app, 앱 생성
+description: 새 앱을 생성하고 배포 파이프라인까지 연결한다. 앱 추가/생성 요청 시 사용.
+argument-hint: <앱명> <종류>
 ---
 
 새 앱을 추가한다. 체크포인트를 순서대로 반드시 실행할 것.

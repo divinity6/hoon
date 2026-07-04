@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm *)",
+      "Bash(node *)",
+      "Bash(npx tsc *)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git fetch:*)",
+      "Bash(git remote:*)",
+      "Bash(git mv *)",
+      "Bash(docker pull *)",
+      "Bash(aws sts get-caller-identity *)",
+      "Bash(aws cloudfront get-distribution *)",
+      "Bash(aws ecr-public *)",
+      "WebFetch(domain:mum-mu.com)",
+      "WebSearch"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/format-and-lint.sh\"",
+            "statusMessage": "Prettier 포맷 + ESLint 검사 중..."
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\"",
+            "statusMessage": "세션 파일 확인 중..."
+          }
+        ]
+      }
+    ]
+  }
+}

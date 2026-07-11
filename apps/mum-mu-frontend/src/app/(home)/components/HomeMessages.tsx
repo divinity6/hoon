@@ -7,9 +7,14 @@ interface HomeMessagesProps {
   messages: ChatMessage[];
 }
 
+/**
+ * 대화 메시지 목록.
+ * 사용자 메시지는 우측 말풍선, 어시스턴트 응답은 좌측 일반 텍스트로 렌더링한다.
+ */
 export function HomeMessages({ messages }: HomeMessagesProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
+  // 새 메시지가 추가되면 목록 하단으로 자동 스크롤
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);

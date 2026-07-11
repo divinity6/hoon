@@ -8,6 +8,10 @@ interface HomeComposerProps {
   autoFocus?: boolean;
 }
 
+/**
+ * 채팅 메시지 입력창.
+ * Enter 전송 / Shift+Enter 줄바꿈, 내용에 따라 textarea 높이 자동 조절.
+ */
 export function HomeComposer({ onSend, autoFocus = false }: HomeComposerProps) {
   const [value, setValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -17,6 +21,7 @@ export function HomeComposer({ onSend, autoFocus = false }: HomeComposerProps) {
     if (!canSend) return;
     onSend(value);
     setValue("");
+    // 자동 조절로 늘어난 높이를 초기화 — 값만 비우면 늘어난 높이가 그대로 남는다
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
     }
@@ -44,6 +49,7 @@ export function HomeComposer({ onSend, autoFocus = false }: HomeComposerProps) {
           event.target.style.height = `${event.target.scrollHeight}px`;
         }}
         onKeyDown={(event) => {
+          // isComposing: 한글 등 IME 조합 중의 Enter는 글자 확정이므로 전송으로 처리하지 않는다
           if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
             event.preventDefault();
             handleSend();

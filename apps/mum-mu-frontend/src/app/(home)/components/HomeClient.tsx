@@ -4,6 +4,11 @@ import { useChat } from "@/features/chat";
 import { HomeComposer } from "./HomeComposer";
 import { HomeMessages } from "./HomeMessages";
 
+/**
+ * 홈 화면의 클라이언트 경계 루트.
+ * 채팅 상태(useChat)를 소유하고, 메시지 유무에 따라
+ * 첫 화면(중앙 인사말 + 입력창) ↔ 대화 뷰(메시지 목록 + 하단 입력창)를 전환한다.
+ */
 export function HomeClient() {
   const { messages, sendMessage } = useChat();
   const hasMessages = messages.length > 0;

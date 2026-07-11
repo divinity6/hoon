@@ -1,5 +1,5 @@
-import { ChatHome } from "./components/ChatHome";
+import { HomeClient } from "./components/HomeClient";
 
-export default function Home() {
-  return <ChatHome />;
+export default function HomePage() {
+  return <HomeClient />;
 }

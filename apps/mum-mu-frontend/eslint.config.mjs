@@ -14,6 +14,23 @@ const eslintConfig = [
     rules: {
       ...prettierConfig.rules,
       ...baseConfig.rules,
+      // 레이어 경계 강제: 이름 대신 lint가 소속 오용을 차단한다 (conventions.md 함수/컴포넌트 구조 규칙 참고)
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "(^|/)features/[^/]+/.",
+              message: "features는 index.ts(barrel)를 통해서만 import하세요. 예) @/features/chat",
+            },
+            {
+              regex: "\\(home\\)/components",
+              message:
+                "라우트 전용 컴포넌트는 해당 라우트 밖에서 import할 수 없습니다. 공유가 필요하면 features로 승격하세요.",
+            },
+          ],
+        },
+      ],
     },
   },
   {

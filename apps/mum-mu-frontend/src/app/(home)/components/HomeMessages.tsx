@@ -3,11 +3,11 @@
 import { useEffect, useRef } from "react";
 import type { ChatMessage } from "@/features/chat";
 
-interface ChatMessagesProps {
+interface HomeMessagesProps {
   messages: ChatMessage[];
 }
 
-export function ChatMessages({ messages }: ChatMessagesProps) {
+export function HomeMessages({ messages }: HomeMessagesProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

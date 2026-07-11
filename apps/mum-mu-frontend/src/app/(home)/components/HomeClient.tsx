@@ -1,10 +1,10 @@
 "use client";
 
 import { useChat } from "@/features/chat";
-import { ChatComposer } from "./ChatComposer";
-import { ChatMessages } from "./ChatMessages";
+import { HomeComposer } from "./HomeComposer";
+import { HomeMessages } from "./HomeMessages";
 
-export function ChatHome() {
+export function HomeClient() {
   const { messages, sendMessage } = useChat();
   const hasMessages = messages.length > 0;
 
@@ -16,9 +16,9 @@ export function ChatHome() {
 
       {hasMessages ? (
         <main className="flex min-h-0 flex-1 flex-col">
-          <ChatMessages messages={messages} />
+          <HomeMessages messages={messages} />
           <div className="mx-auto w-full max-w-3xl px-4 pb-6">
-            <ChatComposer onSend={sendMessage} />
+            <HomeComposer onSend={sendMessage} />
           </div>
         </main>
       ) : (
@@ -27,7 +27,7 @@ export function ChatHome() {
             안녕하세요, 무엇이 궁금하신가요?
           </h1>
           <div className="w-full max-w-3xl">
-            <ChatComposer onSend={sendMessage} autoFocus />
+            <HomeComposer onSend={sendMessage} autoFocus />
           </div>
           <p className="text-sm text-muted-foreground">
             hoon의 프로젝트와 기술 스택에 대해 물어보세요

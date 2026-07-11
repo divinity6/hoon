@@ -8,8 +8,8 @@ src/
 ├── app/
 │   ├── layout.tsx              → 루트 레이아웃
 │   ├── (home)/                 → 채팅형 메인 페이지 (route group)
-│   │   ├── page.tsx
-│   │   └── components/         → ChatHome, ChatComposer, ChatMessages (코로케이션)
+│   │   ├── page.tsx            → HomePage (서버, 얇은 진입점)
+│   │   └── components/         → HomeClient(클라이언트 경계 루트), HomeComposer, HomeMessages
 │   ├── sample/                 → 샘플 페이지 (배포 확인용)
 │   ├── sample/upload/          → S3 이미지 업로드 샘플 페이지
 │   ├── globals.css             → Tailwind 전역 스타일
@@ -20,6 +20,7 @@ e2e/                            → Playwright e2e 테스트
 ```
 - 경로 별칭: `@/*` → `src/*`
 - 도메인 로직은 `src/features/<도메인>/`, 특정 라우트 전용 컴포넌트는 해당 라우트의 `components/`에 코로케이션
+- **컴포넌트 3층 체계·네이밍·경계 규칙**: [루트 conventions.md](../../../.claude/docs/conventions.md) 참고 — lint(`no-restricted-imports`)로 강제됨
 
 ## 주요 설정
 - `next.config.ts` — `output: 'standalone'`, `@hoon/ui`, `@hoon/utils` transpile

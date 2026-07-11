@@ -3,12 +3,12 @@
 import { useRef, useState } from "react";
 import { Button } from "@hoon/ui";
 
-interface ChatComposerProps {
+interface HomeComposerProps {
   onSend: (content: string) => void;
   autoFocus?: boolean;
 }
 
-export function ChatComposer({ onSend, autoFocus = false }: ChatComposerProps) {
+export function HomeComposer({ onSend, autoFocus = false }: HomeComposerProps) {
   const [value, setValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const canSend = value.trim().length > 0;

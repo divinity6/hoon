@@ -26,7 +26,39 @@
   - **공유 패키지 export 함수** (`@hoon/aws`, `@hoon/utils`, `@hoon/ui`) → JSDoc 필수 (역할, @param, @returns)
   - **앱 내부 함수** (`mum-mu-frontend`, `mum-mu-cdn` 등) → WHY가 비명백할 때만 인라인 주석
 
-## 컴포넌트 추가
+## 컴포넌트 구조·네이밍 (3층 체계)
+
+컴포넌트는 소속 층에 따라 위치와 이름이 정해진다. **이름은 소속(관할)을 보장하고, 실제 참조 목록은 검색/경로의 몫이다.**
+
+| 층 | 위치 | 네이밍 | 예시 |
+|----|------|--------|------|
+| 라우트 전용 | `app/(라우트)/components/` | `<라우트><역할>` | `HomeComposer`, `HomeMessages` |
+| 도메인 공유 | `src/features/<도메인>/` | `<도메인><역할>` | `ChatMessages`, `useChat` |
+| 범용 UI | `packages/ui`, `src/components/` | 순수 역할명 | `Button`, `Spinner` |
+
+### 네이밍 규칙
+- `page.tsx`는 `<라우트>Page` (서버 컴포넌트, 얇은 진입점) — `export default function HomePage()`
+- 클라이언트 경계 루트는 `<라우트>Client` (`"use client"`, 상태 관리 + 조립)
+- 역할명은 UI 영역 기준 복합어 허용 (`HomeSearchBar`) — 단, **부모 컴포넌트명·예약 접미사(Page/Client)는 자식 이름에 상속 금지** (`HomeClientComposer` ❌)
+- 층 표시용 접두사 금지 (`FeatureChat`, `DomainChat` ❌) — 층 구분은 라우트 목록 + lint 경계가 담당
+
+### 승격 규칙 (이사 = 개명)
+- 라우트 전용 컴포넌트가 **두 번째 라우트에서 필요해지는 순간** `features/<도메인>/`으로 이동 + 도메인 접두사로 리네이밍 (`HomeMessages` → `ChatMessages`)
+- 도메인 컴포넌트에서 도메인 지식이 완전히 사라지면 그때 범용 층으로 승격 (`Composer`) — 두 번째 사용처가 나오기 전 선제 추상화 금지
+- 판별 테스트: props/내부에 도메인 단어(message, chat 등)가 등장하면 도메인 층까지만
+- **라우트명 = 도메인명이면 라우트 전용 층 생략**, feature가 화면을 소유 (`/chat` 라우트가 생기면 `ChatPage`는 `features/chat` 조립만)
+
+### 경계 강제 (lint)
+`apps/mum-mu-frontend/eslint.config.mjs`의 `no-restricted-imports`가 차단:
+- `features/` 내부 파일 직접 import 금지 → `index.ts`(barrel)를 통해서만 (`@/features/chat`)
+- 라우트 전용 컴포넌트를 해당 라우트 밖에서 import 금지
+- 새 라우트에 `components/`를 만들면 lint 패턴에 해당 라우트 추가할 것
+
+### export 규칙
+- **named export만 사용** — 정본 이름 강제, barrel 재수출·리네임 리팩토링에 유리
+- `export default`는 프레임워크 예약 파일(`page.tsx`, `layout.tsx` 등)에만
+
+## 컴포넌트 추가 (범용 UI)
 - `packages/ui/src/components/` 에 추가
 - Radix UI + CVA + `cn()` 조합
 - `packages/ui/src/index.ts` 에 export 추가

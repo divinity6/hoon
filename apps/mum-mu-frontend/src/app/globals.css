@@ -1,8 +1,8 @@
 @import "tailwindcss";
 @import "@hoon/config/tailwind";
 
-/* packages/ui 컴포넌트의 Tailwind 클래스 스캔 */
-@source "../../packages/ui/src";
+/* packages/ui 컴포넌트의 Tailwind 클래스 스캔 (스타일시트 기준 상대경로) */
+@source "../../../../packages/ui/src";
 
 @theme inline {
   --font-sans: var(--font-geist-sans);

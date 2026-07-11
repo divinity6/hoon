@@ -4,15 +4,22 @@
 
 ## 구조
 ```
-app/
-├── layout.tsx              → 루트 레이아웃
-├── page.tsx                → 메인 페이지
-├── sample/                 → 샘플 페이지 (배포 확인용)
-├── globals.css             → Tailwind 전역 스타일
-├── api/upload/presigned/   → S3 Presigned URL 발급 API (POST)
-└── sample/upload/          → S3 이미지 업로드 샘플 페이지
-e2e/                        → Playwright e2e 테스트
+src/
+├── app/
+│   ├── layout.tsx              → 루트 레이아웃
+│   ├── (home)/                 → 채팅형 메인 페이지 (route group)
+│   │   ├── page.tsx
+│   │   └── components/         → ChatHome, ChatComposer, ChatMessages (코로케이션)
+│   ├── sample/                 → 샘플 페이지 (배포 확인용)
+│   ├── sample/upload/          → S3 이미지 업로드 샘플 페이지
+│   ├── globals.css             → Tailwind 전역 스타일
+│   └── api/upload/presigned/   → S3 Presigned URL 발급 API (POST)
+├── features/
+│   └── chat/                   → 채팅 상태 훅 (useChat) — 현재 mock 응답, mum-mu-backend 연결 시 교체
+e2e/                            → Playwright e2e 테스트
 ```
+- 경로 별칭: `@/*` → `src/*`
+- 도메인 로직은 `src/features/<도메인>/`, 특정 라우트 전용 컴포넌트는 해당 라우트의 `components/`에 코로케이션
 
 ## 주요 설정
 - `next.config.ts` — `output: 'standalone'`, `@hoon/ui`, `@hoon/utils` transpile
@@ -28,9 +35,9 @@ e2e/                        → Playwright e2e 테스트
 - `@hoon/aws` — AWS SDK 유틸 (API 라우트에서 서버사이드 사용)
 
 ## 스타일링
-- `globals.css`에서만 `@import "tailwindcss"` 선언
-- `@source "../../packages/ui/src"` — @hoon/ui 컴포넌트 스캔
-- `@import "../../packages/config/tailwind/index.css"` — CSS 변수
+- `src/app/globals.css`에서만 `@import "tailwindcss"` 선언
+- `@source "../../../../packages/ui/src"` — @hoon/ui 컴포넌트 스캔 (스타일시트 기준 상대경로)
+- `@import "@hoon/config/tailwind"` — CSS 변수
 
 ## 개발 서버
 ```bash

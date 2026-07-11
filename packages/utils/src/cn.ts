@@ -7,6 +7,6 @@ import { twMerge } from "tailwind-merge";
  * @param inputs - 클래스 값 목록 (문자열, 객체, 배열 등 clsx가 허용하는 형태)
  * @returns 병합된 클래스 문자열
  */
-export function cn(...inputs: ClassValue[]) {
+export const cn = (...inputs: ClassValue[]) => {
   return twMerge(clsx(inputs));
-}
+};

@@ -6,7 +6,7 @@ import type { ChatMessage } from "./types";
 const MOCK_REPLY =
   "아직 챗봇을 준비 중이에요. 곧 hoon의 프로젝트와 기술 스택에 대해 무엇이든 답해드릴 수 있도록 연결할 예정입니다.";
 
-export function useChat() {
+export const useChat = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   const sendMessage = useCallback((content: string) => {
@@ -22,4 +22,4 @@ export function useChat() {
   }, []);
 
   return { messages, sendMessage };
-}
+};

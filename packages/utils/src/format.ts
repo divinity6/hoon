@@ -5,10 +5,10 @@
  * @param locale - BCP 47 로케일 (기본: ko-KR)
  * @returns 로케일 형식의 날짜 문자열 (예: "2026년 7월 4일")
  */
-export function formatDate(date: Date | string, locale = "ko-KR"): string {
+export const formatDate = (date: Date | string, locale = "ko-KR"): string => {
   return new Intl.DateTimeFormat(locale, {
     year: "numeric",
     month: "long",
     day: "numeric",
   }).format(new Date(date));
-}
+};

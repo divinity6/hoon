@@ -2,6 +2,17 @@
 
 ## 코드 작성 규칙
 - TypeScript `any` 사용 금지
+- 함수 선언 스타일:
+  - **훅·일반 함수(유틸 포함)** → 화살표 함수
+    ```ts
+    export const useChat = () => { ... };
+    export const cn = (...inputs: ClassValue[]) => { ... };
+    ```
+  - **React 컴포넌트** → `function` 선언식
+    ```tsx
+    export function ChatHome() { ... }
+    ```
+  - **Next.js 예약 export** (route handler `GET`/`POST` 등) → Next 공식 관례인 `function` 선언식 유지
 - `if` 문은 단일 라인이라도 항상 중괄호 사용
   ```js
   // ❌

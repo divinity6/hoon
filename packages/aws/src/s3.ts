@@ -19,7 +19,7 @@ const EXPIRES_IN = 60 * 5; // 5분 — 업로드 완료에 충분하되 URL 노�
  * @returns presignedUrl — 브라우저가 PUT 요청에 사용할 서명 URL
  *          cdnUrl — 업로드 완료 후 CloudFront를 통해 접근할 URL
  */
-export async function getPresignedUploadUrl(key: string, contentType: string) {
+export const getPresignedUploadUrl = async (key: string, contentType: string) => {
   const command = new PutObjectCommand({
     Bucket: BUCKET,
     Key: key,
@@ -34,7 +34,7 @@ export async function getPresignedUploadUrl(key: string, contentType: string) {
     presignedUrl,
     cdnUrl: `${CDN_BASE_URL}/${key}`,
   };
-}
+};
 
 /**
  * 업로드된 이미지 목록 조회
@@ -44,7 +44,7 @@ export async function getPresignedUploadUrl(key: string, contentType: string) {
  *
  * @returns S3 키와 CDN URL 쌍의 배열 (최신 업로드 순)
  */
-export async function listUploadedImages(): Promise<{ key: string; cdnUrl: string }[]> {
+export const listUploadedImages = async (): Promise<{ key: string; cdnUrl: string }[]> => {
   const command = new ListObjectsV2Command({
     Bucket: BUCKET,
     Prefix: "uploads/",
@@ -59,4 +59,4 @@ export async function listUploadedImages(): Promise<{ key: string; cdnUrl: strin
       key: obj.Key!,
       cdnUrl: `${CDN_BASE_URL}/${obj.Key}`,
     }));
-}
+};

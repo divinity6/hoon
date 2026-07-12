@@ -17,6 +17,7 @@ src/
 ├── features/
 │   └── chat/                   → 채팅 상태 훅 (useChat) — 현재 mock 응답, mum-mu-backend 연결 시 교체
 e2e/                            → Playwright e2e 테스트
+scripts/                        → first-load-size.mjs (라우트별 첫 로드 크기 측정, Next 16에서 제거된 빌드 출력 크기 컬럼 대체)
 ```
 - 경로 별칭: `@/*` → `src/*`
 - 도메인 로직은 `src/features/<도메인>/`, 특정 라우트 전용 컴포넌트는 해당 라우트의 `components/`에 코로케이션
@@ -51,6 +52,7 @@ pnpm dev  # webpack 모드 (--webpack 플래그)
 ## 빌드/린트
 ```bash
 pnpm build      # Next.js 프로덕션 빌드
+pnpm size       # 라우트별 첫 로드 JS/CSS 크기(gzip) 측정 — 빌드 후 실행
 pnpm lint       # ESLint 검사
 pnpm lint --fix # ESLint 자동 수정
 pnpm type-check # TypeScript 타입 검사

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build",
+    "size": "node scripts/first-load-size.mjs",
     "start": "next start",
     "lint": "eslint",
     "type-check": "tsc --noEmit",

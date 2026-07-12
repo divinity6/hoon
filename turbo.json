@@ -19,6 +19,9 @@
     "test": {
       "cache": false
     },
+    "size": {
+      "cache": false
+    },
     "test:e2e": {
       "dependsOn": ["^build"],
       "cache": false

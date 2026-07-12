@@ -32,7 +32,7 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation, S3 Pr
 - `apps/<앱명>/.claude/CLAUDE.md` 작성
 - `apps/<앱명>/.claude/docs/stack.md` 작성
 - `apps/<앱명>/.claude/docs/infra.md` 작성
-- Dockerfile에 필요한 packages 복사 라인 추가
+- Dockerfile 작성 — `turbo prune <패키지명> --docker` 패턴 사용 (mum-mu-frontend Dockerfile 참고, packages 복사 라인 수동 관리 불필요)
 - 루트 `.claude/CLAUDE.md`의 패키지 구조 / 앱·패키지별 문서 목차 표 갱신
 
 ## 명령어 안내 규칙

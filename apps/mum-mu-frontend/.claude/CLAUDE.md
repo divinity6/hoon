@@ -28,7 +28,9 @@ e2e/                            → Playwright e2e 테스트
 - `eslint.config.mjs` — flat config, eslint-config-next + prettier + @hoon/config/eslint rules
 - `postcss.config.mjs` — Tailwind CSS v4
 - Dockerfile — 루트 기준 multi-stage 빌드 (standalone 출력)
-  - `packages/aws` 포함 workspace 패키지 전체를 Docker 내부에서 번들링 (CodeArtifact 불필요)
+  - pruner 스테이지에서 `turbo prune @hoon/mum-mu-frontend --docker`로 의존 패키지 자동 추출 — 패키지 추가/삭제 시 Dockerfile 수정 불필요
+  - 빌드는 `pnpm turbo build --filter`로 의존 순서(@hoon/aws dist/ 등) 자동 처리 (CodeArtifact 불필요)
+  - base에 `libc6-compat` 필요 (turbo 바이너리가 glibc 빌드)
 
 ## 의존 패키지
 - `@hoon/ui` — 공유 컴포넌트 (transpilePackages)

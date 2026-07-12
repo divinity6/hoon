@@ -5,7 +5,8 @@
 - Tailwind CSS v4 (CSS 기반 설정, tailwind.config.ts 없음)
 - shadcn/ui 스타일 컴포넌트 (Radix UI + CVA 0.6.x + cn)
 - 상태관리: Zustand 5
-- 빌드: Turbopack (dev), Next.js standalone (prod)
+- 빌드: dev는 webpack 고정(`next dev --webpack`, Turbopack이 pnpm 모노레포에서 패닉), prod는 Turbopack(Next 16 기본) + standalone 출력
+- 번들 크기 확인: `pnpm size` — Next 16이 빌드 출력의 Size/First Load JS 컬럼을 제거해서(vercel/next.js#83815) 자체 스크립트로 대체
 
 ## Tailwind CSS v4 주의사항
 - `@import "tailwindcss"` 선언은 `app/globals.css` 에서만

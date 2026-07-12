@@ -30,21 +30,14 @@
 
 ## 패키지 아키텍처
 
-### Dockerfile workspace 패키지 구조 전체 개선 ← 다음 작업 예정
-- **현재 문제**: workspace 패키지(`@hoon/aws` 등)를 Docker 안에서 직접 빌드 — node_modules 복사 스텝이 패키지마다 늘어나고, 선빌드 순서도 직접 관리해야 함. 구조가 지저분하고 확장성 없음
-- **방향**: CodeArtifact로 패키지 전체 분리 (아래 항목 참고) + Dockerfile 단순화
-- `@hoon/aws` CodeArtifact 분리가 선행되어야 함
+### ~~Dockerfile workspace 패키지 구조 전체 개선~~ ✅ 해소 (2026-07-12)
+- `turbo prune @hoon/mum-mu-frontend --docker` 패턴으로 해결 — 패키지별 수동 COPY·선빌드 순서 하드코딩 제거, 패키지 추가/삭제 시 Dockerfile 수정 불필요
+- 원래 방향이었던 CodeArtifact 분리 없이 해결됨 (아래 항목 참고)
 
-### @hoon/aws CodeArtifact 분리 ← 다음 작업 예정
-- **현재**: `workspace:*` 참조 — Docker 빌드 시 소스 전체 복사 + `pnpm --filter @hoon/aws build` 선빌드 필요
-- **목표**: CodeArtifact publish 후 버전 참조 (`"@hoon/aws": "0.1.0"`) — Docker 빌드 시 npm install로 이미 컴파일된 dist/만 받아옴
-- **작업 순서**:
-  1. `packages/aws/package.json` → `private: true` 제거
-  2. `packages-publish.yml` 워크플로에 `@hoon/aws` 포함 (현재 ui, utils만 publish)
-  3. CodeArtifact에 `@hoon/aws` publish (workflow_dispatch)
-  4. `apps/mum-mu-frontend/package.json` → `"@hoon/aws": "workspace:*"` → `"@hoon/aws": "0.1.x"` 변경
-  5. `Dockerfile` → `@hoon/aws build` 선빌드 스텝 제거, `packages/aws` 복사 라인 제거
-- **효과**: Docker 빌드 경량화, workspace 패키지 의존성 분리, 독립 버전 관리
+### @hoon/aws CodeArtifact 분리 — 우선순위 하향 (2026-07-12)
+- **원래 동기였던 Dockerfile 문제는 turbo prune 채택으로 해소됨** — Docker 빌드 경량화 목적으로는 더 이상 불필요
+- 남는 효과는 독립 버전 관리·배포 주기 분리뿐 — 외부 프로젝트에서 `@hoon/aws`를 쓰게 되거나 앱별로 다른 버전을 고정할 필요가 생기면 재검토
+- 참고용 기존 작업 순서: `private: true` 제거 → `packages-publish.yml`에 포함 → CodeArtifact publish → 앱에서 버전 참조로 변경
 
 ---
 

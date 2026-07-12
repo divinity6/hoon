@@ -1,7 +1,7 @@
 # 공통 기술 스택
 
 ## 모노레포 공통
-- Node.js 20 (nvm)
+- Node.js 22 (nvm, `.nvmrc`) — Dockerfile·CI도 동일 버전 (AWS SDK v3가 2027년 1월부터 Node ≥22 요구)
 - pnpm 9.x (패키지 매니저)
 - Turborepo (모노레포 빌드 오케스트레이션)
 - TypeScript 5

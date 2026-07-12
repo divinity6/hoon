@@ -1,7 +1,7 @@
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 # turbo 바이너리는 glibc 빌드라 alpine(musl)에서 호환 레이어 필요
 RUN apk add --no-cache libc6-compat
-# pnpm 활성화 (corepack은 Node 20에 내장된 패키지 매니저 관리 도구)
+# pnpm 활성화 (corepack은 Node 22에 내장된 패키지 매니저 관리 도구)
 RUN corepack enable && corepack prepare pnpm@9.0.0 --activate
 
 # ─── pruner ──────────────────────────────────────────────────────
@@ -32,7 +32,7 @@ RUN pnpm turbo build --filter=@hoon/mum-mu-frontend
 # ─── runner ──────────────────────────────────────────────────────
 # 실제 서비스를 실행하는 최종 스테이지
 # 빌드 결과물(standalone)만 복사해서 이미지 크기를 최소화
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production

@@ -1,4 +1,4 @@
-name: CI
+name: Verify (lint · type-check · build)
 
 on:
   push:

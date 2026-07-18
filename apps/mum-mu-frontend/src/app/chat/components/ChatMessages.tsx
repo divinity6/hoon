@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { ChatMessage } from "@/features/chat";
 
-interface HomeMessagesProps {
+interface ChatMessagesProps {
   messages: ChatMessage[];
 }
 
@@ -11,7 +11,7 @@ interface HomeMessagesProps {
  * 대화 메시지 목록.
  * 사용자 메시지는 우측 말풍선, 어시스턴트 응답은 좌측 일반 텍스트로 렌더링한다.
  */
-export function HomeMessages({ messages }: HomeMessagesProps) {
+export function ChatMessages({ messages }: ChatMessagesProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   // 새 메시지가 추가되면 목록 하단으로 자동 스크롤

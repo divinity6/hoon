@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Button } from "@hoon/ui";
 
-interface HomeComposerProps {
+interface ChatComposerProps {
   onSend: (content: string) => void;
   autoFocus?: boolean;
 }
@@ -12,7 +12,7 @@ interface HomeComposerProps {
  * 채팅 메시지 입력창.
  * Enter 전송 / Shift+Enter 줄바꿈, 내용에 따라 textarea 높이 자동 조절.
  */
-export function HomeComposer({ onSend, autoFocus = false }: HomeComposerProps) {
+export function ChatComposer({ onSend, autoFocus = false }: ChatComposerProps) {
   const [value, setValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const canSend = value.trim().length > 0;

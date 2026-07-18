@@ -34,8 +34,8 @@
 
 | 층 | 위치 | 네이밍 | 예시 |
 |----|------|--------|------|
-| 라우트 전용 | `app/(라우트)/components/` | `<라우트><역할>` | `HomeComposer`, `HomeMessages` |
-| 도메인 공유 | `src/features/<도메인>/` | `<도메인><역할>` | `ChatMessages`, `useChat` |
+| 라우트 전용 | `app/(라우트)/components/` | `<라우트><역할>` | `ChatClient`, `ChatComposer` |
+| 도메인 공유 | `src/features/<도메인>/` | `<도메인><역할>` | `useChat`, `ChatMessage` 타입 |
 | 범용 UI | `packages/ui`, `src/components/` | 순수 역할명 | `Button`, `Spinner` |
 
 ### 네이밍 규칙
@@ -45,10 +45,12 @@
 - 층 표시용 접두사 금지 (`FeatureChat`, `DomainChat` ❌) — 층 구분은 라우트 목록 + lint 경계가 담당
 
 ### 승격 규칙 (이사 = 개명)
-- 라우트 전용 컴포넌트가 **두 번째 라우트에서 필요해지는 순간** `features/<도메인>/`으로 이동 + 도메인 접두사로 리네이밍 (`HomeMessages` → `ChatMessages`)
+- 라우트 전용 컴포넌트가 **두 번째 라우트에서 필요해지는 순간** `features/<도메인>/`으로 이동 + 도메인 접두사로 리네이밍 (`HomeMessages` → `ChatMessages`) — 라우트명 = 도메인명이면 이름 그대로 이사만 (`app/chat/components/ChatMessages` → `features/chat/ChatMessages`)
 - 도메인 컴포넌트에서 도메인 지식이 완전히 사라지면 그때 범용 층으로 승격 (`Composer`) — 두 번째 사용처가 나오기 전 선제 추상화 금지
 - 판별 테스트: props/내부에 도메인 단어(message, chat 등)가 등장하면 도메인 층까지만
-- **라우트명 = 도메인명이면 라우트 전용 층 생략**, feature가 화면을 소유 (`/chat` 라우트가 생기면 `ChatPage`는 `features/chat` 조립만)
+- **라우트명 = 도메인명이어도 화면 조립은 라우트 층에 남긴다** — features에는 여러 화면이 공유 가능한 자산(상태 훅·타입·승격된 컴포넌트)만 둔다. features는 "기능의 전부"가 아니라 "기능 중 공유 가능한 부분"이므로 초기에 얇은 것이 정상
+  - 판별 테스트: **다른 라우트가 import하면 버그인 컴포넌트는 라우트 층** (`ChatClient`는 `app/chat/components/`, `useChat`은 `features/chat/`)
+  - 근거: features는 barrel로 전부 공개되는 층이라 "라우트 밖 import 금지" lint 경계를 걸 수 없음 — 페이지 전용 컴포넌트를 두면 이름 규율로만 지켜야 하는 상태가 됨
 
 ### 경계 강제 (lint)
 `apps/mum-mu-frontend/eslint.config.mjs`의 `no-restricted-imports`가 차단:

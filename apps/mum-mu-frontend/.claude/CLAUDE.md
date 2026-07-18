@@ -7,15 +7,17 @@
 src/
 ├── app/
 │   ├── layout.tsx              → 루트 레이아웃
-│   ├── (home)/                 → 채팅형 메인 페이지 (route group)
-│   │   ├── page.tsx            → HomePage (서버, 얇은 진입점)
-│   │   └── components/         → HomeClient(클라이언트 경계 루트), HomeComposer, HomeMessages
+│   ├── page.tsx                → HomePage (대문 — hoon 소개)
+│   ├── chat/                   → 채팅 페이지
+│   │   ├── page.tsx            → ChatPage (서버, 얇은 진입점)
+│   │   └── components/         → ChatClient(클라이언트 경계 루트), ChatComposer, ChatMessages
 │   ├── sample/                 → 샘플 페이지 (배포 확인용)
 │   ├── sample/upload/          → S3 이미지 업로드 샘플 페이지
 │   ├── globals.css             → Tailwind 전역 스타일
 │   └── api/upload/presigned/   → S3 Presigned URL 발급 API (POST)
 ├── features/
-│   └── chat/                   → 채팅 상태 훅 (useChat) — 현재 mock 응답, mum-mu-backend 연결 시 교체
+│   └── chat/                   → 채팅 도메인 공유 자산 (화면 조립은 app/chat/components가 소유)
+│       └── useChat.ts          → 채팅 상태 훅 — 현재 mock 응답, mum-mu-backend 연결 시 교체
 e2e/                            → Playwright e2e 테스트
 scripts/                        → first-load-size.mjs (라우트별 첫 로드 크기 측정, Next 16에서 제거된 빌드 출력 크기 컬럼 대체)
 ```

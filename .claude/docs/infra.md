@@ -1,13 +1,15 @@
 # 배포 인프라
 
-## 브랜치 전략
+## 브랜치·배포 전략
 - `feature/*` — 기능 개발
 - `develop` — 개발 통합 브랜치
-- `release/<앱명>/vX.X.X` — 앱별 배포 브랜치 (push 시 자동 배포 트리거)
+- **배포 = 태그 push**: 배포할 develop 커밋에 `<앱명>/vX.X.X` 태그를 찍어 push하면 자동 배포 트리거
+  - 태그 = 배포 커밋 = GitHub Release 단위로 단일화 (release 브랜치 방식은 태그와의 이중 관리 문제로 2026-07-18 폐기)
+  - 같은 태그 재push는 git이 거부 → 재배포는 반드시 새 버전
 - `main` — 안정 코드 보관 (직접 배포 안 함)
 
 ## GitHub Actions
-- IAM `mummu-github-actions-role` — `release/*` 와일드카드로 모든 앱 배포 커버
+- IAM `mummu-github-actions-role` — OIDC sub 조건: `refs/heads/main` + `refs/tags/*` (태그 트리거 배포용)
 - `packages-publish.yml` — `packages/**` 변경 시 CodeArtifact publish
 
 ## 공통 AWS 리소스
@@ -15,7 +17,7 @@
 | 서비스 | 상세 | 예상 비용 |
 |--------|------|-----------|
 | ACM | mum-mu.com + *.mum-mu.com (us-east-1, DNS 검증) | 무료 |
-| IAM | `mummu-github-actions-role` (OIDC, release/* + main 허용) | 무료 |
+| IAM | `mummu-github-actions-role` (OIDC, main + refs/tags/* 허용) | 무료 |
 | Route 53 | `mum-mu.com` 호스팅 영역 ID: `Z07256421AZOHWIQCV7FP` | ~$1/월 |
 | CodeArtifact | `mummu` 도메인, `mummu-npm` 레포 (us-east-1) — 현재 미사용 | ~$1/월 |
 

@@ -28,7 +28,7 @@ packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation, S3 Pr
 
 ## 앱 추가 시 체크리스트
 - `apps/<앱명>/` 생성
-- `.github/workflows/deploy-<앱명>.yml` 추가 (`release/<앱명>/**` 트리거)
+- `.github/workflows/deploy-<앱명>.yml` 추가 (`<앱명>/v*` 태그 트리거)
 - `apps/<앱명>/.claude/CLAUDE.md` 작성
 - `apps/<앱명>/.claude/docs/stack.md` 작성
 - `apps/<앱명>/.claude/docs/infra.md` 작성

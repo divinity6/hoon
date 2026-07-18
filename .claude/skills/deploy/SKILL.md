@@ -1,5 +1,5 @@
 ---
-description: 앱을 빌드 검증 후 release 브랜치로 배포한다. 배포, 릴리즈 요청 시 사용.
+description: 앱을 빌드 검증 후 배포 태그(<앱명>/vX.X.X) push로 배포한다. 배포, 릴리즈 요청 시 사용.
 argument-hint: <앱명> <버전>
 ---
 
@@ -24,7 +24,7 @@ argument-hint: <앱명> <버전>
 - `apps/<앱명>/Dockerfile` 존재 여부
 - `.github/workflows/deploy-<앱명>.yml` 존재 여부
 - 버전 형식: `v숫자.숫자.숫자` 패턴
-- 동일 브랜치 중복 여부 확인
+- 태그 중복 확인: `git tag -l "<앱명>/<버전>"` + `git ls-remote --tags origin "<앱명>/<버전>"` — 이미 있으면 중단하고 새 버전 제안 (같은 버전 재배포 금지)
 
 ### 2. Docker 빌드 (규칙 기반)
 ```bash
@@ -41,22 +41,22 @@ docker run --rm -p 3000:3000 <앱명>:test
 ```
 localhost:3000 응답 확인.
 
-### 4. release 브랜치 생성 (규칙 기반)
+### 4. 배포 태그 생성 (규칙 기반)
 ```bash
-git checkout -b release/<앱명>/<버전>
+git tag <앱명>/<버전>   # 배포할 커밋(기본: develop HEAD)에 태그
 ```
 **push는 절대 직접 실행하지 말 것.** push 권한은 사용자에게 있음:
 1. `tmp_cmd.sh`에 push 명령어 작성:
    ```bash
-   git push origin release/<앱명>/<버전>
+   git push origin <앱명>/<버전>
    ```
-2. 사용자에게 tmp_cmd.sh 실행을 안내하고 **대기**
-3. 사용자가 push 완료를 알리면 (또는 `git log origin/release/<앱명>/<버전>` 확인 후) 다음 단계 진행
+2. 사용자에게 tmp_cmd.sh 실행을 안내하고 **대기** (태그 push가 배포 트리거)
+3. 사용자가 push 완료를 알리면 (또는 `git ls-remote --tags origin "<앱명>/<버전>"` 확인 후) 다음 단계 진행
 
 ### 5. GitHub Actions 확인 (규칙 기반)
 ```bash
-gh run list --branch release/<앱명>/<버전> --limit 1   # run ID 확인
-gh run watch <run-id> --exit-status                    # 완료까지 대기
+gh run list --branch <앱명>/<버전> --limit 1   # 태그 트리거 run도 --branch에 태그명으로 조회됨
+gh run watch <run-id> --exit-status            # 완료까지 대기
 ```
 - `gh` 미설치/미인증 시 폴백: 사용자에게 Actions 탭 확인 요청
 - 실패 시 `gh run view <run-id> --log-failed`로 에러 로그 확인 후 원인 분류하여 보고 (LLM 판단)
@@ -68,7 +68,7 @@ WebFetch로 서비스 URL 접속 확인.
 ## 종료 기준
 - [ ] Docker 빌드 성공
 - [ ] 컨테이너 실행 정상
-- [ ] release 브랜치 push 완료 (push는 사용자가 직접 실행)
+- [ ] 배포 태그 push 완료 (push는 사용자가 직접 실행)
 - [ ] GitHub Actions 성공
 - [ ] WebFetch 접속 확인 완료
 
@@ -78,4 +78,10 @@ WebFetch로 서비스 URL 접속 확인.
 URL: <서비스 URL>
 Actions: <성공/실패>
 소요 시간: <시간>
+```
+
+## 배포 후 안내 (선택)
+GitHub Release 생성은 자동화되어 있지 않음. 사용자가 원하면 `tmp_cmd.sh`에 작성:
+```bash
+gh release create <앱명>/<버전> --title "<앱명> <버전>" --notes "<노트>"
 ```

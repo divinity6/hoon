@@ -41,11 +41,17 @@ docker run --rm -p 3000:3000 <앱명>:test
 ```
 localhost:3000 응답 확인.
 
-### 4. release 브랜치 생성 및 push (규칙 기반)
+### 4. release 브랜치 생성 (규칙 기반)
 ```bash
 git checkout -b release/<앱명>/<버전>
-git push origin release/<앱명>/<버전>
 ```
+**push는 절대 직접 실행하지 말 것.** push 권한은 사용자에게 있음:
+1. `tmp_cmd.sh`에 push 명령어 작성:
+   ```bash
+   git push origin release/<앱명>/<버전>
+   ```
+2. 사용자에게 tmp_cmd.sh 실행을 안내하고 **대기**
+3. 사용자가 push 완료를 알리면 (또는 `git log origin/release/<앱명>/<버전>` 확인 후) 다음 단계 진행
 
 ### 5. GitHub Actions 확인 (규칙 기반)
 ```bash
@@ -62,7 +68,7 @@ WebFetch로 서비스 URL 접속 확인.
 ## 종료 기준
 - [ ] Docker 빌드 성공
 - [ ] 컨테이너 실행 정상
-- [ ] release 브랜치 push 완료
+- [ ] release 브랜치 push 완료 (push는 사용자가 직접 실행)
 - [ ] GitHub Actions 성공
 - [ ] WebFetch 접속 확인 완료
 

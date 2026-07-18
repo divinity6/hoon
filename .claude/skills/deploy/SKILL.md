@@ -43,7 +43,7 @@ localhost:3000 응답 확인.
 
 ### 4. 배포 태그 생성 (규칙 기반)
 ```bash
-git tag <앱명>/<버전>   # 배포할 커밋(기본: develop HEAD)에 태그
+git tag <앱명>/<버전>   # 배포할 커밋(기본: main HEAD)에 태그
 ```
 **push는 절대 직접 실행하지 말 것.** push 권한은 사용자에게 있음:
 1. `tmp_cmd.sh`에 push 명령어 작성:

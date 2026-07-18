@@ -4,9 +4,8 @@ on:
   push:
     branches:
       - main
-      - develop
       - "feature/**"
-  # release/** 는 deploy-<앱명>.yml에서 Docker 빌드로 검증하므로 제외
+  # 배포 태그 push는 deploy-<앱명>.yml에서 Docker 빌드로 검증하므로 제외
   pull_request:
 
 concurrency:

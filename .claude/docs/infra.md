@@ -1,12 +1,11 @@
 # 배포 인프라
 
-## 브랜치·배포 전략
-- `feature/*` — 기능 개발
-- `develop` — 개발 통합 브랜치
-- **배포 = 태그 push**: 배포할 develop 커밋에 `<앱명>/vX.X.X` 태그를 찍어 push하면 자동 배포 트리거
-  - 태그 = 배포 커밋 = GitHub Release 단위로 단일화 (release 브랜치 방식은 태그와의 이중 관리 문제로 2026-07-18 폐기)
+## 브랜치·배포 전략 (trunk-based)
+- `main` — 단일 통합 브랜치(trunk). 모든 작업이 여기로 모이고, 태그·배포·릴리즈의 기준
+- `feature/*` — 기능 개발 (짧게 유지 후 main 합류)
+- **배포 = 태그 push**: 배포할 main 커밋에 `<앱명>/vX.X.X` 태그를 찍어 push하면 자동 배포 트리거
+  - 태그 = 배포 커밋 = GitHub Release 단위로 단일화 (release 브랜치·develop 이원화는 태그와의 이중 관리 문제로 2026-07-18 폐기)
   - 같은 태그 재push는 git이 거부 → 재배포는 반드시 새 버전
-- `main` — 안정 코드 보관 (직접 배포 안 함)
 
 ## GitHub Actions
 - IAM `mummu-github-actions-role` — OIDC sub 조건: `refs/heads/main` + `refs/tags/*` (태그 트리거 배포용)

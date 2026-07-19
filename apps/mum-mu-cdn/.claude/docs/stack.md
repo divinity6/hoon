@@ -44,7 +44,7 @@ zip -r ../viewer-request.zip .
 
 ## 배포 커맨드
 ### 자동 배포 (권장)
-`release/mum-mu-cdn/**` 브랜치 push → GitHub Actions 자동 실행
+`mum-mu-cdn/vX.X.X` 태그 push → GitHub Actions 자동 실행
 `.github/workflows/deploy-mum-mu-cdn.yml` 참고
 
 ### 수동 배포 (긴급 시)

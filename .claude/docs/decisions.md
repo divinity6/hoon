@@ -43,10 +43,9 @@
 
 ## 배포 자동화
 
-### GitHub Release 자동 생성 (2026-07-18)
-- **현재**: 배포는 태그 push로 자동, Release는 수동 생성 (`gh release create` 또는 웹 UI)
-- **선택지**: 배포 워크플로 성공 시 `gh release create` 자동 실행 / 수동 유지
-- 자동화 시 함께 결정할 것: Assets 첨부 항목 (pnpm size 리포트, 빌드 메타(이미지 digest·Node 버전), cdn zip)
+### ~~GitHub Release 자동 생성~~ ✅ 결정 — 수동 유지 (2026-07-25)
+- 배포 빈도가 낮고 릴리즈 노트를 직접 다듬는 현재 단계에서는 수동 생성 유지
+- 재검토 조건: 배포 빈도 증가 시. 자동화 시 함께 결정할 것: Assets 첨부 항목 (pnpm size 리포트, 빌드 메타(이미지 digest·Node 버전), cdn zip)
 - 릴리즈 노트는 `--generate-notes` + `--notes-start-tag <같은 앱 직전 태그>` (모노레포라 Auto previous tag는 다른 앱 태그를 잡을 수 있음)
 
 ### ECR 라이프사이클 정책

@@ -85,3 +85,5 @@ GitHub Release 생성은 자동화되어 있지 않음. 사용자가 원하면 `
 ```bash
 gh release create <앱명>/<버전> --title "<앱명> <버전>" --notes "<노트>"
 ```
+- 모든 앱은 릴리즈 대상 (태그 = 배포 커밋 = 릴리즈 단위, 예외 없음)
+- **mum-mu-frontend 외 앱은 `--latest=false` 필수** — Latest 배지는 대표 앱(mum-mu-frontend)에 고정

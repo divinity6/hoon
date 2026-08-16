@@ -5,6 +5,7 @@
 - `feature/*` — 기능 개발 (짧게 유지 후 main 합류)
 - **배포 = 태그 push**: 배포할 main 커밋에 `<앱명>/vX.X.X` 태그를 찍어 push하면 자동 배포 트리거
   - 태그 = 배포 커밋 = GitHub Release 단위로 단일화 (release 브랜치·develop 이원화는 태그와의 이중 관리 문제로 2026-07-18 폐기)
+  - 모든 앱이 릴리즈 대상이며, mum-mu-frontend 외 앱 릴리즈는 `--latest=false`로 생성 — Latest 배지는 대표 앱(mum-mu-frontend)에 고정 (2026-08-16 결정)
   - 같은 태그 재push는 git이 거부 → 재배포는 반드시 새 버전
 
 ## GitHub Actions

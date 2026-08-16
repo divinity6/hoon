@@ -24,9 +24,23 @@ const eslintConfig = [
               message: "features는 index.ts(barrel)를 통해서만 import하세요. 예) @/features/chat",
             },
             {
-              regex: "(^|/)app/chat/components",
+              // 모든 라우트의 components/를 자동 포함 — 새 라우트 추가 시 패턴 수정 불필요.
+              // 자기 라우트 안에서는 상대경로(./components/)로 import (별칭 self-import도 차단됨)
+              regex: "(^|/)app/.+/components(/|$)",
               message:
-                "라우트 전용 컴포넌트는 해당 라우트 밖에서 import할 수 없습니다. 공유가 필요하면 features로 승격하세요.",
+                "라우트 전용 컴포넌트는 해당 라우트 밖에서 import할 수 없습니다. 자기 라우트는 ./components/ 상대경로를 쓰고, 공유가 필요하면 features로 승격하세요.",
+            },
+            {
+              // ../ 로 다른 라우트의 components/에 접근하는 우회 차단
+              regex: "^\\.\\..*/components(/|$)",
+              message:
+                "상대경로로 다른 라우트의 components에 접근할 수 없습니다. 공유가 필요하면 features로 승격하세요.",
+            },
+            {
+              // ./하위라우트/components 하향 접근 차단 (자기 라우트의 ./components/ 는 허용)
+              regex: "^\\./.+/components(/|$)",
+              message:
+                "상대경로로 하위 라우트의 components에 접근할 수 없습니다. 공유가 필요하면 features로 승격하세요.",
             },
           ],
         },

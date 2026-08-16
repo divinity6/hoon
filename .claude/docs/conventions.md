@@ -55,8 +55,8 @@
 ### 경계 강제 (lint)
 `apps/mum-mu-frontend/eslint.config.mjs`의 `no-restricted-imports`가 차단:
 - `features/` 내부 파일 직접 import 금지 → `index.ts`(barrel)를 통해서만 (`@/features/chat`)
-- 라우트 전용 컴포넌트를 해당 라우트 밖에서 import 금지
-- 새 라우트에 `components/`를 만들면 lint 패턴에 해당 라우트 추가할 것
+- 라우트 전용 컴포넌트를 해당 라우트 밖에서 import 금지 — `app/**/components` 전체에 일반화된 패턴이라 **새 라우트 추가 시 lint 수정 불필요** (별칭·`../` 상향·`./하위라우트/` 하향 경로 모두 차단)
+- 자기 라우트의 컴포넌트는 상대경로 `./components/`로만 import — 별칭(`@/app/...`) self-import도 차단됨
 
 ### export 규칙
 - **named export만 사용** — 정본 이름 강제, barrel 재수출·리네임 리팩토링에 유리

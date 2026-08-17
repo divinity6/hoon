@@ -29,6 +29,10 @@
 ### Playwright
 - `@hoon/config/playwright` — e2e 테스트 공통 설정
 
+### Vitest
+- `@hoon/config/vitest` — 단위 테스트 공통 설정 (`createBaseVitestConfig`: node 환경, `src/**/*.test.ts` 코로케이션)
+- 사용처의 `vitest.config.mts`에서 `defineConfig({ ...createBaseVitestConfig() })`로 spread 후 필요 항목만 덮어쓰기
+
 ## 주의사항
 - tsup용 tsconfig는 `.json` 확장자 명시 필요 (자동 추가 안 됨)
 - packages/ui, packages/utils → 상대경로로 extends

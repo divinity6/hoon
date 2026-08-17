@@ -76,10 +76,18 @@
 ## 테스트
 - **단위 테스트: Vitest** (2026-08-17 결정) — 러너 통일, 추후 컴포넌트 테스트도 같은 러너 사용
 - base 설정은 `@hoon/config/vitest`(`createBaseVitestConfig`) — playwright와 같은 factory-spread 패턴, 새 앱/패키지는 이걸 spread
-- 테스트 파일은 소스 옆 코로케이션: `parseRecording.ts` ↔ `parseRecording.test.ts`
-- 대상 우선순위: 순수 로직(파서·집계·포맷터) 먼저 — UI 컴포넌트 테스트는 필요해질 때 결정
+- 테스트 파일은 소스 옆 코로케이션: `parseRecording.ts` ↔ `parseRecording.test.ts` (별도 `__tests__/`·루트 tests 트리 금지 — 소스와 함께 이동하고, 존재 검사가 sibling 체크로 끝남)
 - 실행: `pnpm test` (vitest run) / `pnpm test:watch` — e2e는 별도 (`pnpm test:e2e`, Playwright)
 - CI Verify 워크플로에 Test 단계 포함 (lint · type-check · test · build)
+
+### 층별 테스트 의무 (2026-08-17 결정)
+테스트 의무는 파일 개수가 아니라 **층**에 붙는다:
+- **도메인 층(`features/`)·범용 층(`packages/`)의 로직 파일** → 단위 테스트 필수
+  - 제외: `types.ts` · `index.ts`(barrel) · 상수 파일 · `*.worker.ts` 엔트리(로직은 분리된 순수 함수 쪽에서 테스트)
+  - **작성 불가 시 `test.todo("<대상> — <왜 불가>, <작성 조건>")` 파일을 대신 둔다** — 면제를 암묵이 아닌 명시적·감사 가능한 상태로 유지 (todo는 vitest 리포트에 집계됨). 사유에는 반드시 작성 조건까지 적을 것 — 영구 면제권 방지
+- **새 라우트 추가** → e2e 스모크 1개 필수 — 기준은 낮게 유지: 페이지 로드 + 핵심 요소 1개 보임 (기준을 높이면 라우트 추가가 무거워짐)
+- **라우트 층(`_components`)** → 단위 테스트 의무 없음 — 테스트하고 싶은 로직이 생기면 그건 features 승격 신호 (승격하면 테스트 의무가 자동으로 따라붙음)
+- 기계 검사(로직 파일 옆 `.test.ts` 존재 체크 스크립트)는 2단계 — 도입 조건은 decisions.md
 
 ## 컴포넌트 추가 (범용 UI)
 - `packages/ui/src/components/` 에 추가

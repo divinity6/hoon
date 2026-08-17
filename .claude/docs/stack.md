@@ -17,6 +17,12 @@
 - PostToolUse 훅: `.ts|tsx|js|jsx|mjs|mts` 수정 시 prettier → eslint 자동 실행
 - PreCompact 훅: 컨텍스트 압축 직전 알림 + 관련 문서 자동 업데이트
 
+## 테스트 도구
+- 단위 테스트: Vitest (`pnpm test`) — base 설정 `@hoon/config/vitest`, 소스 옆 `*.test.ts` 코로케이션
+- e2e: Playwright (`pnpm test:e2e`, mum-mu-frontend) — base 설정 `@hoon/config/playwright`
+- 층별 테스트 의무·`test.todo` 면제 규칙: [conventions.md](conventions.md) 테스트 섹션 참고
+- CI Verify에 Test 단계 포함 (lint · type-check · test · build)
+
 ## 앱별 스택
 각 앱의 `.claude/docs/stack.md` 참고:
 - [apps/mum-mu-frontend](../../apps/mum-mu-frontend/.claude/docs/stack.md)

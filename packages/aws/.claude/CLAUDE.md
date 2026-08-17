@@ -26,5 +26,6 @@ AWS SDK 유틸 패키지. CloudFront, S3, SES 등 AWS 서비스 관련 유틸 �
 - tsconfig: `moduleResolution: "node16"`, `module: "node16"` 명시 (AWS SDK 타입 호환용)
 - `private: true` — CodeArtifact publish 대상 아님
 
-## 빌드
+## 빌드·테스트
 - `pnpm build` → tsup으로 `dist/` 생성
+- `pnpm test` → Vitest — 현재 전부 `test.todo` (AWS SDK 실호출이라 단위 테스트 불가, aws-sdk-client-mock 도입 시 작성. decisions.md 참고)

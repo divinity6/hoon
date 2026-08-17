@@ -1,4 +1,4 @@
-name: Verify (lint · type-check · build)
+name: Verify (lint · type-check · test · build)
 
 on:
   push:
@@ -39,6 +39,9 @@ jobs:
 
       - name: Type check
         run: pnpm type-check
+
+      - name: Test
+        run: pnpm test
 
       - name: Build
         run: pnpm build

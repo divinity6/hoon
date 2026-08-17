@@ -73,6 +73,13 @@
 - **named export만 사용** — 정본 이름 강제, barrel 재수출·리네임 리팩토링에 유리
 - `export default`는 프레임워크 예약 파일(`page.tsx`, `layout.tsx` 등)에만
 
+## 테스트
+- **단위 테스트: Vitest** (2026-08-17 결정) — 러너 통일, 추후 컴포넌트 테스트도 같은 러너 사용
+- 테스트 파일은 소스 옆 코로케이션: `parseRecording.ts` ↔ `parseRecording.test.ts`
+- 대상 우선순위: 순수 로직(파서·집계·포맷터) 먼저 — UI 컴포넌트 테스트는 필요해질 때 결정
+- 실행: `pnpm test` (vitest run) / `pnpm test:watch` — e2e는 별도 (`pnpm test:e2e`, Playwright)
+- CI Verify 워크플로에 Test 단계 포함 (lint · type-check · test · build)
+
 ## 컴포넌트 추가 (범용 UI)
 - `packages/ui/src/components/` 에 추가
 - Radix UI + CVA + `cn()` 조합

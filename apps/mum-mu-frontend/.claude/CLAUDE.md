@@ -66,6 +66,8 @@ pnpm size       # 라우트별 첫 로드 JS/CSS 크기(gzip) 측정 — 빌드 
 pnpm lint       # ESLint 검사
 pnpm lint --fix # ESLint 자동 수정
 pnpm type-check # TypeScript 타입 검사
+pnpm test       # Vitest 단위 테스트 (*.test.ts 코로케이션)
+pnpm test:watch # Vitest watch 모드
 ```
 
 ## 문서 목차

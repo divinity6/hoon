@@ -1,5 +1,5 @@
 import { formatBytes, formatSeconds, type NetworkRequest } from "@/features/timeline";
-import { SERIES_COLORS } from "./chartColors";
+import { SERIES_COLORS } from "../_constants/chartColors";
 
 interface TimelineNetworkWaterfallProps {
   requests: NetworkRequest[];

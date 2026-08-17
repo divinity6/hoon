@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TimelineClient } from "./components/TimelineClient";
+import { TimelineClient } from "./_components/TimelineClient";
 
 export const metadata: Metadata = {
   title: "Safari 타임라인 성능 분석",

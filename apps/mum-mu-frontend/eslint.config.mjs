@@ -24,23 +24,30 @@ const eslintConfig = [
               message: "features는 index.ts(barrel)를 통해서만 import하세요. 예) @/features/chat",
             },
             {
-              // 모든 라우트의 components/를 자동 포함 — 새 라우트 추가 시 패턴 수정 불필요.
-              // 자기 라우트 안에서는 상대경로(./components/)로 import (별칭 self-import도 차단됨)
-              regex: "(^|/)app/.+/components(/|$)",
+              // 라우트 비공개 폴더(_components, _constants 등 `_` 접두사)는 밖에서 import 금지.
+              // 접두사 하나로 모든 역할 폴더·새 라우트를 자동 포함 — 패턴 수정 불필요.
+              // 자기 라우트 안에서는 상대경로(./_components/ 또는 형제 ../_constants/)로 import
+              regex: "(^|/)app/.+/_",
               message:
-                "라우트 전용 컴포넌트는 해당 라우트 밖에서 import할 수 없습니다. 자기 라우트는 ./components/ 상대경로를 쓰고, 공유가 필요하면 features로 승격하세요.",
+                "라우트 비공개 폴더(_*)는 해당 라우트 밖에서 import할 수 없습니다. 자기 라우트는 ./_폴더/ 상대경로를 쓰고, 공유가 필요하면 features로 승격하세요.",
             },
             {
-              // ../ 로 다른 라우트의 components/에 접근하는 우회 차단
-              regex: "^\\.\\..*/components(/|$)",
+              // ../다른라우트/_폴더 상향 우회 차단 (형제 비공개 폴더 ../_폴더 는 허용)
+              regex: "^\\.\\./(?!_).+/_",
               message:
-                "상대경로로 다른 라우트의 components에 접근할 수 없습니다. 공유가 필요하면 features로 승격하세요.",
+                "상대경로로 다른 라우트의 비공개 폴더(_*)에 접근할 수 없습니다. 공유가 필요하면 features로 승격하세요.",
             },
             {
-              // ./하위라우트/components 하향 접근 차단 (자기 라우트의 ./components/ 는 허용)
-              regex: "^\\./.+/components(/|$)",
+              // ../ 2단 이상 올라가 비공개 폴더에 접근하는 우회 차단
+              regex: "^(\\.\\./){2,}.*/_",
               message:
-                "상대경로로 하위 라우트의 components에 접근할 수 없습니다. 공유가 필요하면 features로 승격하세요.",
+                "상위 라우트의 비공개 폴더(_*)에 접근할 수 없습니다. 공유가 필요하면 features로 승격하세요.",
+            },
+            {
+              // ./하위라우트/_폴더 하향 접근 차단 (자기 라우트의 ./_폴더/ 는 허용)
+              regex: "^\\./.+/_",
+              message:
+                "상대경로로 하위 경로의 비공개 폴더(_*)에 접근할 수 없습니다. 공유가 필요하면 features로 승격하세요.",
             },
           ],
         },

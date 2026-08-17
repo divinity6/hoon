@@ -10,12 +10,13 @@ src/
 │   ├── page.tsx                → HomePage (대문 — hoon 소개)
 │   ├── chat/                   → 채팅 페이지
 │   │   ├── page.tsx            → ChatPage (서버, 얇은 진입점)
-│   │   └── components/         → ChatClient(클라이언트 경계 루트), ChatComposer, ChatMessages
+│   │   └── _components/        → ChatClient(클라이언트 경계 루트), ChatComposer, ChatMessages
 │   ├── sample/                 → 샘플 페이지 (배포 확인용)
 │   ├── sample/upload/          → S3 이미지 업로드 샘플 페이지
 │   ├── perf/timeline/          → Safari 타임라인 성능 분석 도구
 │   │   ├── page.tsx            → TimelinePage (서버, 얇은 진입점)
-│   │   └── components/         → TimelineClient(경계 루트), Dropzone·SummaryCards·차트들
+│   │   ├── _components/        → TimelineClient(경계 루트), Dropzone·SummaryCards·차트들
+│   │   └── _constants/         → chartColors (dataviz 검증 팔레트)
 │   ├── globals.css             → Tailwind 전역 스타일
 │   └── api/upload/presigned/   → S3 Presigned URL 발급 API (POST)
 ├── features/
@@ -27,7 +28,7 @@ e2e/                            → Playwright e2e 테스트
 scripts/                        → first-load-size.mjs (라우트별 첫 로드 크기 측정, Next 16에서 제거된 빌드 출력 크기 컬럼 대체)
 ```
 - 경로 별칭: `@/*` → `src/*`
-- 도메인 로직은 `src/features/<도메인>/`, 특정 라우트 전용 컴포넌트는 해당 라우트의 `components/`에 코로케이션
+- 도메인 로직은 `src/features/<도메인>/`, 특정 라우트 전용 파일은 해당 라우트의 `_components/`·`_constants/` 등 `_` 비공개 폴더에 코로케이션
 - **컴포넌트 3층 체계·네이밍·경계 규칙**: [루트 conventions.md](../../../.claude/docs/conventions.md) 참고 — lint(`no-restricted-imports`)로 강제됨
 
 ## 주요 설정

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { formatAxisTime, type CpuSample } from "@/features/timeline";
-import { CHART_INK, SERIES_COLORS } from "./chartColors";
+import { CHART_INK, SERIES_COLORS } from "../_constants/chartColors";
 
 interface TimelineCpuChartProps {
   samples: CpuSample[];

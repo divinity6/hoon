@@ -52,6 +52,10 @@
   - 판별 테스트: **다른 라우트가 import하면 버그인 컴포넌트는 라우트 층** (`ChatClient`는 `app/chat/components/`, `useChat`은 `features/chat/`)
   - 근거: features는 barrel로 전부 공개되는 층이라 "라우트 밖 import 금지" lint 경계를 걸 수 없음 — 페이지 전용 컴포넌트를 두면 이름 규율로만 지켜야 하는 상태가 됨
 
+### Web Worker
+- 워커 파일과 그 메시지 타입은 도메인 로직이므로 `features/<도메인>/`에 코로케이션 (`parse.worker.ts`)
+- 워커 파일은 barrel로 export하지 않음 — 같은 feature의 훅이 `new Worker(new URL("./x.worker.ts", import.meta.url))`로만 참조
+
 ### 경계 강제 (lint)
 `apps/mum-mu-frontend/eslint.config.mjs`의 `no-restricted-imports`가 차단:
 - `features/` 내부 파일 직접 import 금지 → `index.ts`(barrel)를 통해서만 (`@/features/chat`)

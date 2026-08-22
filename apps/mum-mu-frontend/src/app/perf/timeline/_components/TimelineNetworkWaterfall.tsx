@@ -91,7 +91,7 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
     ? SEGMENTS.map(
         (segment) =>
           `${segment.label.split("(")[0]} ${hover.request.timings[segment.key].toFixed(1)}ms`,
-      ).join(" · ")
+      ).join(" | ")
     : null;
 
   return (
@@ -113,7 +113,7 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
             <span className="w-44 shrink-0">요청</span>
             <div className="flex min-w-0 flex-1 justify-between tabular-nums">
               <span>{formatAxisTime(netStart)}</span>
-              <span>시작 시각 · 구간</span>
+              <span>시작 시각 | 구간</span>
               <span>{formatAxisTime(netEnd)}</span>
             </div>
             <span className="w-16 shrink-0 text-right">소요</span>
@@ -216,11 +216,11 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
               {hover.request.method} {hover.request.url}
             </p>
             <p className="mt-1.5 text-muted-foreground">
-              status {hover.request.status} · {hover.request.mimeType || "unknown"} ·{" "}
+              status {hover.request.status} | {hover.request.mimeType || "unknown"} |{" "}
               {formatBytes(hover.request.size)}
             </p>
             <p className="text-muted-foreground">
-              시작 {formatSeconds(hover.request.start - range.start)} · 소요{" "}
+              시작 {formatSeconds(hover.request.start - range.start)} | 소요{" "}
               {formatSeconds(hover.request.duration)}
             </p>
             <p className="mt-1 tabular-nums">{hoveredTimings}</p>

@@ -146,7 +146,7 @@ export function TimelineCpuChart({ samples, range }: TimelineCpuChartProps) {
               {formatAxisTime(hovered.t)}
             </text>
             <text x={10} y={32} fontSize={12} fontWeight={600} fill="#0a0a0a">
-              전체 {hovered.usage.toFixed(1)}% · 메인 {hovered.mainThread.toFixed(1)}% · 기타{" "}
+              전체 {hovered.usage.toFixed(1)}% | 메인 {hovered.mainThread.toFixed(1)}% | 기타{" "}
               {hovered.otherThreads.toFixed(1)}%
             </text>
           </g>

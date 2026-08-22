@@ -125,7 +125,7 @@ export function TimelineDensityChart({ buckets }: TimelineDensityChartProps) {
               {formatAxisTime(hovered.t)}
             </text>
             <text x={10} y={32} fontSize={12} fontWeight={600} fill="#0a0a0a">
-              스크립트 {hovered.script} · 레이아웃 {hovered.layout}
+              스크립트 {hovered.script} | 레이아웃 {hovered.layout}
             </text>
           </g>
         ) : null}

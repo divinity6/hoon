@@ -61,7 +61,7 @@ export function TimelineDropzone({ busy, error, onFile }: TimelineDropzoneProps)
           <>
             <p className="font-medium">recording JSON을 여기에 놓거나 클릭해서 선택</p>
             <p className="text-sm text-muted-foreground">
-              Safari Web Inspector → 타임라인 → 내보내기 파일 · 서버 전송 없이 브라우저에서만 분석
+              Safari Web Inspector → 타임라인 → 내보내기 파일 | 서버 전송 없이 브라우저에서만 분석
             </p>
           </>
         )}

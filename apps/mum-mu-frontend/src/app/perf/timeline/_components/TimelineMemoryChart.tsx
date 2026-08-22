@@ -146,7 +146,7 @@ export function TimelineMemoryChart({ samples, range }: TimelineMemoryChartProps
               {formatAxisTime(hovered.t)}
             </text>
             <text x={10} y={32} fontSize={12} fontWeight={600} fill="#0a0a0a">
-              전체 {formatBytes(hovered.totalBytes)} · JS 힙 {formatBytes(hovered.jsBytes)}
+              전체 {formatBytes(hovered.totalBytes)} | JS 힙 {formatBytes(hovered.jsBytes)}
             </text>
           </g>
         </g>

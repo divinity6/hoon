@@ -15,7 +15,7 @@ import { TimelineSummaryCards } from "./TimelineSummaryCards";
  * 파싱 상태(useTimelineRecording)를 소유하고, 업로드 전 드롭존 ↔ 분석 결과 뷰를 전환한다.
  */
 export function TimelineClient() {
-  const { phase, analysis, error, loadFile, reset } = useTimelineRecording();
+  const { phase, analysis, fileName, error, loadFile, reset } = useTimelineRecording();
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-10">
@@ -35,7 +35,8 @@ export function TimelineClient() {
         <div className="flex flex-col gap-10">
           <div className="flex items-center justify-between gap-4">
             <p className="min-w-0 truncate text-sm text-muted-foreground">
-              {analysis.summary.displayName} · {formatSeconds(analysis.summary.duration)}
+              {fileName ? `${fileName} | ` : ""}
+              {analysis.summary.displayName} | {formatSeconds(analysis.summary.duration)}
             </p>
             <button
               type="button"

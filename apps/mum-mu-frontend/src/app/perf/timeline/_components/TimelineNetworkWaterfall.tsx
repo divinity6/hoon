@@ -1,3 +1,6 @@
+"use client";
+
+import { useRef, useState } from "react";
 import {
   formatAxisTime,
   formatBytes,
@@ -17,6 +20,8 @@ const SEGMENTS = [
   { key: "receive", label: "수신(receive)", color: SERIES_COLORS.aqua },
 ] as const;
 
+const TOOLTIP_WIDTH = 360;
+
 /** URL의 마지막 경로 세그먼트(파일명)를 뽑는다 — 전체 URL은 행 hover 툴팁으로 제공. */
 const displayName = (url: string): string => {
   try {
@@ -28,8 +33,20 @@ const displayName = (url: string): string => {
   }
 };
 
+interface HoverState {
+  request: NetworkRequest;
+  /** 컨테이너 기준 좌표 (px) */
+  x: number;
+  y: number;
+  /** 컨테이너 하단 근처면 커서 위로 뒤집어 표시 */
+  flip: boolean;
+}
+
 /** 네트워크 요청 워터폴 — 시작 시각·소요 구간(blocked/wait/receive)을 행 단위로 표시. */
 export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWaterfallProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [hover, setHover] = useState<HoverState | null>(null);
+
   if (requests.length === 0) {
     return <p className="text-sm text-muted-foreground">네트워크 요청이 없습니다.</p>;
   }
@@ -38,6 +55,32 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
   const netStart = Math.min(...requests.map((request) => request.start));
   const netEnd = Math.max(...requests.map((request) => request.start + request.duration));
   const span = Math.max(netEnd - netStart, 0.001);
+
+  const handleRowPointer = (request: NetworkRequest) => (event: React.PointerEvent) => {
+    const container = containerRef.current;
+    if (container === null) {
+      return;
+    }
+    const rect = container.getBoundingClientRect();
+    // 툴팁이 컨테이너 밖으로 나가지 않게 x를 툴팁 폭 기준으로 고정
+    const x = Math.min(
+      Math.max(event.clientX - rect.left, 8),
+      Math.max(rect.width - TOOLTIP_WIDTH - 8, 8),
+    );
+    setHover({
+      request,
+      x,
+      y: event.clientY - rect.top,
+      flip: event.clientY - rect.top > rect.height - 140,
+    });
+  };
+
+  const hoveredTimings = hover
+    ? SEGMENTS.map(
+        (segment) =>
+          `${segment.label.split("(")[0]} ${hover.request.timings[segment.key].toFixed(1)}ms`,
+      ).join(" · ")
+    : null;
 
   return (
     <div>
@@ -49,62 +92,86 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
           </span>
         ))}
       </div>
-      <div className="max-h-96 overflow-y-auto rounded-lg border border-border">
-        <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground">
-          <span className="w-44 shrink-0">요청</span>
-          <div className="flex min-w-0 flex-1 justify-between tabular-nums">
-            <span>{formatAxisTime(netStart)}</span>
-            <span>시작 시각 · 구간</span>
-            <span>{formatAxisTime(netEnd)}</span>
-          </div>
-          <span className="w-16 shrink-0 text-right">소요</span>
-        </div>
-        {requests.map((request, index) => {
-          const left = ((request.start - netStart) / span) * 100;
-          const width = Math.max((request.duration / span) * 100, 0.4);
-          const timingTotal = Math.max(
-            request.timings.blocked + request.timings.wait + request.timings.receive,
-            0.001,
-          );
-          const title = [
-            `${request.method} ${request.url}`,
-            `status ${request.status} · ${request.mimeType || "unknown"} · ${formatBytes(request.size)}`,
-            `시작 ${formatSeconds(request.start - range.start)} · 소요 ${formatSeconds(request.duration)}`,
-            `blocked ${request.timings.blocked.toFixed(1)}ms · wait ${request.timings.wait.toFixed(1)}ms · receive ${request.timings.receive.toFixed(1)}ms`,
-          ].join("\n");
-          return (
-            <div
-              key={`${request.start}-${index}`}
-              title={title}
-              className="flex items-center gap-3 border-b border-border px-3 py-1 text-xs last:border-b-0 hover:bg-secondary"
-            >
-              <span
-                className={`w-44 shrink-0 truncate font-mono ${request.status >= 400 ? "text-destructive" : ""}`}
-              >
-                {displayName(request.url)}
-              </span>
-              <div className="relative h-3.5 min-w-0 flex-1">
-                <div
-                  className="absolute top-0 flex h-full overflow-hidden rounded-sm"
-                  style={{ left: `${left}%`, width: `${width}%` }}
-                >
-                  {SEGMENTS.map((segment) => (
-                    <span
-                      key={segment.key}
-                      style={{
-                        backgroundColor: segment.color,
-                        width: `${(request.timings[segment.key] / timingTotal) * 100}%`,
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-              <span className="w-16 shrink-0 text-right tabular-nums text-muted-foreground">
-                {formatSeconds(request.duration)}
-              </span>
+      <div ref={containerRef} className="relative">
+        <div
+          className="max-h-96 overflow-y-auto rounded-lg border border-border"
+          onPointerLeave={() => setHover(null)}
+        >
+          <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground">
+            <span className="w-44 shrink-0">요청</span>
+            <div className="flex min-w-0 flex-1 justify-between tabular-nums">
+              <span>{formatAxisTime(netStart)}</span>
+              <span>시작 시각 · 구간</span>
+              <span>{formatAxisTime(netEnd)}</span>
             </div>
-          );
-        })}
+            <span className="w-16 shrink-0 text-right">소요</span>
+          </div>
+          {requests.map((request, index) => {
+            const left = ((request.start - netStart) / span) * 100;
+            const width = Math.max((request.duration / span) * 100, 0.4);
+            const timingTotal = Math.max(
+              request.timings.blocked + request.timings.wait + request.timings.receive,
+              0.001,
+            );
+            return (
+              <div
+                key={`${request.start}-${index}`}
+                onPointerEnter={handleRowPointer(request)}
+                onPointerMove={handleRowPointer(request)}
+                className="flex items-center gap-3 border-b border-border px-3 py-1 text-xs last:border-b-0 hover:bg-secondary"
+              >
+                <span
+                  className={`w-44 shrink-0 truncate font-mono ${request.status >= 400 ? "text-destructive" : ""}`}
+                >
+                  {displayName(request.url)}
+                </span>
+                <div className="relative h-3.5 min-w-0 flex-1">
+                  <div
+                    className="absolute top-0 flex h-full overflow-hidden rounded-sm"
+                    style={{ left: `${left}%`, width: `${width}%` }}
+                  >
+                    {SEGMENTS.map((segment) => (
+                      <span
+                        key={segment.key}
+                        style={{
+                          backgroundColor: segment.color,
+                          width: `${(request.timings[segment.key] / timingTotal) * 100}%`,
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <span className="w-16 shrink-0 text-right tabular-nums text-muted-foreground">
+                  {formatSeconds(request.duration)}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        {hover ? (
+          <div
+            className="pointer-events-none absolute z-20 rounded-lg border border-border bg-background p-3 text-xs shadow-lg"
+            style={{
+              left: hover.x,
+              top: hover.flip ? hover.y - 10 : hover.y + 14,
+              transform: hover.flip ? "translateY(-100%)" : undefined,
+              width: TOOLTIP_WIDTH,
+            }}
+          >
+            <p className="break-all font-mono font-medium">
+              {hover.request.method} {hover.request.url}
+            </p>
+            <p className="mt-1.5 text-muted-foreground">
+              status {hover.request.status} · {hover.request.mimeType || "unknown"} ·{" "}
+              {formatBytes(hover.request.size)}
+            </p>
+            <p className="text-muted-foreground">
+              시작 {formatSeconds(hover.request.start - range.start)} · 소요{" "}
+              {formatSeconds(hover.request.duration)}
+            </p>
+            <p className="mt-1 tabular-nums">{hoveredTimings}</p>
+          </div>
+        ) : null}
       </div>
     </div>
   );

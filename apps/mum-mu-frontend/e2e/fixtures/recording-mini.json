@@ -15,7 +15,26 @@
         "type": "timeline-record-type-cpu",
         "timestamp": 2,
         "usage": 40,
-        "threads": [{ "name": "Main Thread", "usage": 20, "type": "main" }]
+        "threads": [
+          { "name": "Main Thread", "usage": 20, "type": "main" },
+          { "name": "Worker 1", "usage": 15 }
+        ]
+      },
+      {
+        "type": "timeline-record-type-memory",
+        "timestamp": 1,
+        "categories": [
+          { "type": "javascript", "size": 8000000 },
+          { "type": "page", "size": 40000000 }
+        ]
+      },
+      {
+        "type": "timeline-record-type-memory",
+        "timestamp": 2,
+        "categories": [
+          { "type": "javascript", "size": 27000000 },
+          { "type": "page", "size": 250000000 }
+        ]
       },
       {
         "type": "timeline-record-type-script",

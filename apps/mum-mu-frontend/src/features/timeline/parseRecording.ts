@@ -2,6 +2,7 @@ import type {
   CpuSample,
   EventBucket,
   LongTask,
+  MemorySample,
   NetworkRequest,
   ScreenshotFrame,
   TimelineAnalysis,
@@ -12,6 +13,7 @@ const LONG_TASK_THRESHOLD = 0.05;
 const FRAME_BUDGET = 1 / 60;
 const BUCKET_COUNT = 100;
 const MAX_CPU_SAMPLES = 600;
+const MAX_MEMORY_SAMPLES = 600;
 const MAX_SCREENSHOTS = 16;
 const MAX_LONG_TASKS = 10;
 
@@ -110,6 +112,7 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
   }
 
   const cpu: CpuSample[] = [];
+  const memory: MemorySample[] = [];
   const network: NetworkRequest[] = [];
   const screenshots: ScreenshotFrame[] = [];
   const scriptIntervals: Array<[number, number]> = [];
@@ -145,10 +148,46 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
           break;
         }
         const threads = Array.isArray(item.threads) ? item.threads : [];
-        const main = threads.find((thread): thread is Record<string, unknown> => {
-          return isRecord(thread) && thread.type === "main";
-        });
-        cpu.push({ t, usage, mainThread: (main && asNumber(main.usage)) ?? 0 });
+        let mainThread = 0;
+        let otherThreads = 0;
+        for (const thread of threads) {
+          if (!isRecord(thread)) {
+            continue;
+          }
+          const threadUsage = asNumber(thread.usage);
+          if (threadUsage === null) {
+            continue;
+          }
+          if (thread.type === "main") {
+            mainThread += threadUsage;
+          } else {
+            otherThreads += threadUsage;
+          }
+        }
+        cpu.push({ t, usage, mainThread, otherThreads });
+        break;
+      }
+      case "memory": {
+        const t = asNumber(item.timestamp);
+        if (t === null || !Array.isArray(item.categories)) {
+          break;
+        }
+        let jsBytes = 0;
+        let totalBytes = 0;
+        for (const category of item.categories) {
+          if (!isRecord(category)) {
+            continue;
+          }
+          const size = asNumber(category.size);
+          if (size === null) {
+            continue;
+          }
+          totalBytes += size;
+          if (category.type === "javascript") {
+            jsBytes += size;
+          }
+        }
+        memory.push({ t, jsBytes, totalBytes });
         break;
       }
       case "script": {
@@ -209,6 +248,7 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
 
   const eventTimes = [
     ...cpu.map((sample) => sample.t),
+    ...memory.map((sample) => sample.t),
     ...scriptStarts,
     ...layoutStarts,
     ...network.map((request) => request.start),
@@ -253,11 +293,17 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
       cpuPeak: cpu.length > 0 ? Math.max(...cpu.map((sample) => sample.usage)) : 0,
       frameCount,
       slowFrameCount,
+      jsHeapPeakBytes: memory.reduce((max, sample) => Math.max(max, sample.jsBytes), 0),
+      memoryPeakBytes: memory.reduce((max, sample) => Math.max(max, sample.totalBytes), 0),
       recordCounts,
     },
     cpu: sampleEvenly(
       cpu.sort((a, b) => a.t - b.t),
       MAX_CPU_SAMPLES,
+    ),
+    memory: sampleEvenly(
+      memory.sort((a, b) => a.t - b.t),
+      MAX_MEMORY_SAMPLES,
     ),
     network,
     buckets,

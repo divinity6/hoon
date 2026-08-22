@@ -6,6 +6,7 @@ import { TimelineDensityChart } from "./TimelineDensityChart";
 import { TimelineDropzone } from "./TimelineDropzone";
 import { TimelineFilmstrip } from "./TimelineFilmstrip";
 import { TimelineLongTasks } from "./TimelineLongTasks";
+import { TimelineMemoryChart } from "./TimelineMemoryChart";
 import { TimelineNetworkWaterfall } from "./TimelineNetworkWaterfall";
 import { TimelineSummaryCards } from "./TimelineSummaryCards";
 
@@ -51,6 +52,13 @@ export function TimelineClient() {
             <h2 className="mb-3 text-base font-semibold">CPU 사용률</h2>
             <TimelineCpuChart samples={analysis.cpu} range={analysis.timeRange} />
           </section>
+
+          {analysis.memory.length > 0 ? (
+            <section>
+              <h2 className="mb-3 text-base font-semibold">메모리</h2>
+              <TimelineMemoryChart samples={analysis.memory} range={analysis.timeRange} />
+            </section>
+          ) : null}
 
           <section>
             <h2 className="mb-3 text-base font-semibold">이벤트 밀도</h2>

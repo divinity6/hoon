@@ -4,6 +4,7 @@ export type {
   CpuSample,
   EventBucket,
   LongTask,
+  MemorySample,
   NetworkRequest,
   ParsePhase,
   ScreenshotFrame,

@@ -16,6 +16,8 @@ test("recording 파일을 넣으면 워커 파싱을 거쳐 분석 결과가 표
   await expect(page.getByText("기록 시간")).toBeVisible();
   await expect(page.getByText("e2e 미니 기록", { exact: false })).toBeVisible();
   await expect(page.getByRole("heading", { name: "CPU 사용률" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "메모리" })).toBeVisible();
+  await expect(page.getByText("JS 힙 최대")).toBeVisible();
   // 100ms짜리 스크립트가 롱태스크로 잡혀야 한다
   await expect(page.getByText("timer-fired — e2e-long-task")).toBeVisible();
 });

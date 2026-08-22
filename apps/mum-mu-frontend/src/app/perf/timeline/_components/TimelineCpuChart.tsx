@@ -17,7 +17,7 @@ const PLOT_H = VIEW_H - PAD.top - PAD.bottom;
 const X_TICKS = 6;
 const Y_TICKS = 4;
 
-/** CPU 사용률(%) 시계열 — 단일 시리즈 영역 차트, 호버 크로스헤어 툴팁 포함. */
+/** CPU 사용률(%) 시계열 — 전체(멀티코어 합산) 영역 + 메인 스레드 라인, 호버 크로스헤어 툴팁 포함. */
 export function TimelineCpuChart({ samples, range }: TimelineCpuChartProps) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
@@ -31,13 +31,16 @@ export function TimelineCpuChart({ samples, range }: TimelineCpuChartProps) {
   const x = (t: number) => PAD.left + ((t - range.start) / span) * PLOT_W;
   const y = (usage: number) => PAD.top + PLOT_H - (usage / yMax) * PLOT_H;
 
-  const linePath = samples
-    .map(
-      (sample, i) =>
-        `${i === 0 ? "M" : "L"}${x(sample.t).toFixed(1)},${y(sample.usage).toFixed(1)}`,
-    )
-    .join(" ");
+  const toLinePath = (value: (sample: CpuSample) => number) =>
+    samples
+      .map(
+        (sample, i) =>
+          `${i === 0 ? "M" : "L"}${x(sample.t).toFixed(1)},${y(value(sample)).toFixed(1)}`,
+      )
+      .join(" ");
 
+  const linePath = toLinePath((sample) => sample.usage);
+  const mainLinePath = toLinePath((sample) => sample.mainThread);
   const areaPath = `${linePath} L${x(samples[samples.length - 1].t).toFixed(1)},${PAD.top + PLOT_H} L${x(samples[0].t).toFixed(1)},${PAD.top + PLOT_H} Z`;
   const hovered = hoverIndex !== null ? samples[hoverIndex] : null;
 
@@ -107,6 +110,17 @@ export function TimelineCpuChart({ samples, range }: TimelineCpuChartProps) {
       />
       <path d={areaPath} fill={SERIES_COLORS.blue} opacity={0.12} />
       <path d={linePath} fill="none" stroke={SERIES_COLORS.blue} strokeWidth={2} />
+      <path d={mainLinePath} fill="none" stroke={SERIES_COLORS.orange} strokeWidth={1.5} />
+      <g transform={`translate(${PAD.left + 8}, ${PAD.top - 4})`} fontSize={11}>
+        <circle cx={0} cy={-4} r={4} fill={SERIES_COLORS.blue} />
+        <text x={8} y={0} fill={CHART_INK.muted}>
+          전체(스레드 합산)
+        </text>
+        <circle cx={110} cy={-4} r={4} fill={SERIES_COLORS.orange} />
+        <text x={118} y={0} fill={CHART_INK.muted}>
+          메인 스레드
+        </text>
+      </g>
       {hovered ? (
         <g>
           <line
@@ -126,13 +140,14 @@ export function TimelineCpuChart({ samples, range }: TimelineCpuChartProps) {
             stroke="#ffffff"
             strokeWidth={2}
           />
-          <g transform={`translate(${Math.min(x(hovered.t) + 10, VIEW_W - 170)}, ${PAD.top + 4})`}>
-            <rect width={160} height={40} rx={6} fill="#ffffff" stroke={CHART_INK.grid} />
+          <g transform={`translate(${Math.min(x(hovered.t) + 10, VIEW_W - 230)}, ${PAD.top + 4})`}>
+            <rect width={220} height={40} rx={6} fill="#ffffff" stroke={CHART_INK.grid} />
             <text x={10} y={17} fontSize={11} fill={CHART_INK.muted}>
               {formatAxisTime(hovered.t)}
             </text>
             <text x={10} y={32} fontSize={12} fontWeight={600} fill="#0a0a0a">
-              전체 {hovered.usage.toFixed(1)}% · 메인 {hovered.mainThread.toFixed(1)}%
+              전체 {hovered.usage.toFixed(1)}% · 메인 {hovered.mainThread.toFixed(1)}% · 기타{" "}
+              {hovered.otherThreads.toFixed(1)}%
             </text>
           </g>
         </g>

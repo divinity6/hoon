@@ -3,10 +3,12 @@
 /** CPU 사용률 샘플 (타임라인 상대 초). */
 export interface CpuSample {
   t: number;
-  /** 전체 사용률 (%) */
+  /** 전체 사용률 (%) — 멀티코어 합산이라 100% 초과 가능 */
   usage: number;
   /** 메인 스레드 사용률 (%) */
   mainThread: number;
+  /** 워커 등 메인 외 스레드 사용률 합 (%) */
+  otherThreads: number;
 }
 
 /** 네트워크 요청 요약 (HAR entry에서 추출). */
@@ -45,6 +47,15 @@ export interface LongTask {
   label: string;
 }
 
+/** 메모리 사용량 샘플 (타임라인 상대 초). */
+export interface MemorySample {
+  t: number;
+  /** JS 힙 크기 (bytes, javascript 카테고리) */
+  jsBytes: number;
+  /** 전체 메모리 — 카테고리 합계 (bytes) */
+  totalBytes: number;
+}
+
 /** 필름스트립용 스크린샷 프레임. */
 export interface ScreenshotFrame {
   t: number;
@@ -67,6 +78,10 @@ export interface TimelineSummary {
   frameCount: number;
   /** 16.7ms(60fps 예산) 초과 프레임 수 */
   slowFrameCount: number;
+  /** JS 힙 최대 (bytes) — memory 레코드가 없으면 0 (Memory 계측 꺼진 기록) */
+  jsHeapPeakBytes: number;
+  /** 전체 메모리 최대 — 카테고리 합계 기준 (bytes), 없으면 0 */
+  memoryPeakBytes: number;
   /** record type별 개수 (접두사 제거된 짧은 이름 기준) */
   recordCounts: Record<string, number>;
 }
@@ -75,6 +90,7 @@ export interface TimelineSummary {
 export interface TimelineAnalysis {
   summary: TimelineSummary;
   cpu: CpuSample[];
+  memory: MemorySample[];
   network: NetworkRequest[];
   buckets: EventBucket[];
   longTasks: LongTask[];

@@ -3,6 +3,7 @@ import { parseRecording } from "./parseRecording";
 
 const TYPE = {
   cpu: "timeline-record-type-cpu",
+  memory: "timeline-record-type-memory",
   script: "timeline-record-type-script",
   layout: "timeline-record-type-layout",
   frame: "timeline-record-type-rendering-frame",
@@ -15,6 +16,15 @@ const cpuRecord = (t: number, usage: number, mainUsage: number) => ({
   timestamp: t,
   usage,
   threads: [{ name: "Main Thread", usage: mainUsage, type: "main" }],
+});
+
+const memoryRecord = (t: number, jsBytes: number, pageBytes: number) => ({
+  type: TYPE.memory,
+  timestamp: t,
+  categories: [
+    { type: "javascript", size: jsBytes },
+    { type: "page", size: pageBytes },
+  ],
 });
 
 const scriptRecord = (
@@ -80,7 +90,7 @@ describe("parseRecording", () => {
 
     expect(analysis.summary.cpuAverage).toBe(20);
     expect(analysis.summary.cpuPeak).toBe(30);
-    expect(analysis.cpu[0]).toEqual({ t: 10, usage: 10, mainThread: 4 });
+    expect(analysis.cpu[0]).toEqual({ t: 10, usage: 10, mainThread: 4, otherThreads: 0 });
 
     // 겹치는 스크립트 구간은 병합해 중복 합산하지 않는다
     expect(analysis.summary.scriptBusyTime).toBeCloseTo(0.21, 5);
@@ -138,6 +148,53 @@ describe("parseRecording", () => {
       network: 1,
       mystery: 1,
     });
+  });
+
+  it("CPU 스레드를 메인/기타로 나눠 합산한다", () => {
+    const records = [
+      {
+        type: TYPE.cpu,
+        timestamp: 10,
+        usage: 297,
+        threads: [
+          { name: "Main Thread", usage: 90, type: "main" },
+          { name: "WebKit Thread", usage: 7, type: "webkit" },
+          { name: "Worker 1", usage: 100 },
+          { name: "Worker 2", usage: 100 },
+        ],
+      },
+    ];
+    const analysis = parseRecording(wrap(records));
+
+    expect(analysis.cpu[0]).toEqual({ t: 10, usage: 297, mainThread: 90, otherThreads: 207 });
+  });
+
+  it("memory 레코드를 JS 힙/전체 합산으로 집계하고 피크를 요약에 남긴다", () => {
+    const records = [
+      cpuRecord(10, 10, 4),
+      memoryRecord(11, 8_000_000, 40_000_000),
+      memoryRecord(12, 27_000_000, 250_000_000),
+      // categories가 없는 memory 레코드는 건너뛴다
+      { type: TYPE.memory, timestamp: 13 },
+    ];
+    const analysis = parseRecording(wrap(records));
+
+    expect(analysis.memory).toEqual([
+      { t: 11, jsBytes: 8_000_000, totalBytes: 48_000_000 },
+      { t: 12, jsBytes: 27_000_000, totalBytes: 277_000_000 },
+    ]);
+    expect(analysis.summary.jsHeapPeakBytes).toBe(27_000_000);
+    expect(analysis.summary.memoryPeakBytes).toBe(277_000_000);
+    // memory 샘플 시각도 시간 범위에 포함된다
+    expect(analysis.timeRange.end).toBe(12);
+  });
+
+  it("memory 레코드가 없으면 빈 배열과 피크 0을 반환한다", () => {
+    const analysis = parseRecording(wrap([cpuRecord(1, 5, 1)]));
+
+    expect(analysis.memory).toEqual([]);
+    expect(analysis.summary.jsHeapPeakBytes).toBe(0);
+    expect(analysis.summary.memoryPeakBytes).toBe(0);
   });
 
   it("스크린샷은 최대 16장을 고르게 샘플링한다", () => {

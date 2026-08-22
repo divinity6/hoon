@@ -34,6 +34,15 @@ export function TimelineSummaryCards({ summary }: TimelineSummaryCardsProps) {
     },
   ];
 
+  // memory 레코드가 없는 기록(Memory 계측 꺼짐)에서는 타일 자체를 숨긴다
+  if (summary.jsHeapPeakBytes > 0) {
+    tiles.push({
+      label: "JS 힙 최대",
+      value: formatBytes(summary.jsHeapPeakBytes),
+      note: `전체 최대 ${formatBytes(summary.memoryPeakBytes)}`,
+    });
+  }
+
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {tiles.map((tile) => (

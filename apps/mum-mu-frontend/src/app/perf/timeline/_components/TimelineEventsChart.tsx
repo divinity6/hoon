@@ -163,6 +163,9 @@ export function TimelineEventsChart({ events, range }: TimelineEventsChartProps)
               시작 {formatAxisTime(selected.start)} | 소요 {formatSeconds(selected.duration)} |{" "}
               {selected.source === "layout" ? "레이아웃" : "스크립트"}
             </span>
+            {selected.extra ? (
+              <p className="mt-1 font-mono text-muted-foreground">{selected.extra}</p>
+            ) : null}
           </div>
         ) : (
           <p className="px-1 text-muted-foreground">

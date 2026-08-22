@@ -51,6 +51,40 @@ const mergedDuration = (intervals: Array<[number, number]>): number => {
   return total + (currentEnd - currentStart);
 };
 
+/** script 레코드의 extraDetails를 "key=value" 요약 문자열로 (없으면 null). */
+const summarizeExtraDetails = (value: unknown): string | null => {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const parts = Object.entries(value).map(([key, entry]) => {
+    return `${key}=${typeof entry === "object" ? JSON.stringify(entry) : String(entry)}`;
+  });
+  if (parts.length === 0) {
+    return null;
+  }
+  const joined = parts.join(", ");
+  return joined.length > 120 ? `${joined.slice(0, 119)}…` : joined;
+};
+
+/** layout 레코드의 quad(모서리 4점 x,y 배열)를 영향 영역 문자열로 (없으면 null). */
+const quadToArea = (value: unknown): string | null => {
+  if (!Array.isArray(value) || value.length !== 8) {
+    return null;
+  }
+  const numbers = value.map(asNumber);
+  if (numbers.some((n) => n === null)) {
+    return null;
+  }
+  const quad = numbers as number[];
+  const xs = [quad[0], quad[2], quad[4], quad[6]];
+  const ys = [quad[1], quad[3], quad[5], quad[7]];
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  const width = Math.max(...xs) - minX;
+  const height = Math.max(...ys) - minY;
+  return `영역 ${Math.round(width)}×${Math.round(height)}px @ (${Math.round(minX)}, ${Math.round(minY)})`;
+};
+
 /** 배열에서 최대 limit개를 고르게 샘플링한다. */
 const sampleEvenly = <T>(items: T[], limit: number): T[] => {
   if (items.length <= limit) {
@@ -208,6 +242,7 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
           label: details,
           start: startTime,
           duration,
+          extra: summarizeExtraDetails(item.extraDetails),
         });
         if (duration > LONG_TASK_THRESHOLD) {
           longTasks.push({
@@ -230,6 +265,7 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
           label: null,
           start: startTime,
           duration: endTime - startTime,
+          extra: quadToArea(item.quad),
         });
         break;
       }

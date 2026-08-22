@@ -7,9 +7,10 @@ describe("formatSeconds", () => {
     expect(formatSeconds(1)).toBe("1.00s");
   });
 
-  it("1초 미만은 ms 반올림", () => {
+  it("1초 미만은 ms 반올림, 1ms 미만은 소수 2자리", () => {
     expect(formatSeconds(0.2196)).toBe("220ms");
-    expect(formatSeconds(0.0004)).toBe("0ms");
+    expect(formatSeconds(0.0004)).toBe("0.40ms");
+    expect(formatSeconds(0)).toBe("0ms");
   });
 });
 

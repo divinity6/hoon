@@ -1,9 +1,13 @@
-/** 초 단위 값을 사람이 읽는 문자열로 (1s 미만은 ms). */
+/** 초 단위 값을 사람이 읽는 문자열로 (1s 미만은 ms, 1ms 미만은 소수 2자리 ms). */
 export const formatSeconds = (seconds: number): string => {
   if (seconds >= 1) {
     return `${seconds.toFixed(2)}s`;
   }
-  return `${Math.round(seconds * 1000)}ms`;
+  const ms = seconds * 1000;
+  if (ms >= 1 || ms === 0) {
+    return `${Math.round(ms)}ms`;
+  }
+  return `${ms.toFixed(2)}ms`;
 };
 
 /** 바이트를 KB/MB 문자열로. */

@@ -50,6 +50,8 @@ export interface TimelineEvent {
   start: number;
   /** 소요 시간 (초) */
   duration: number;
+  /** 추가 정보 — script는 extraDetails 요약, layout은 영향 영역(quad bbox). 없으면 null */
+  extra: string | null;
 }
 
 /** 50ms를 초과한 스크립트 작업. */

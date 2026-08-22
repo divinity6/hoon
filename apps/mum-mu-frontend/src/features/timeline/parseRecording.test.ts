@@ -162,6 +162,7 @@ describe("parseRecording", () => {
       label: "details-x",
       start: 10,
       duration: expect.closeTo(0.1, 5) as number,
+      extra: null,
     });
     // details 없는 layout은 label null
     expect(analysis.events[2]).toEqual({
@@ -170,7 +171,32 @@ describe("parseRecording", () => {
       label: null,
       start: 12,
       duration: expect.closeTo(0.05, 5) as number,
+      extra: null,
     });
+  });
+
+  it("이벤트 추가 정보를 수집한다 — script extraDetails 요약, layout quad 영역", () => {
+    const records = [
+      {
+        type: TYPE.script,
+        eventType: "event-dispatched",
+        startTime: 1,
+        endTime: 1.001,
+        details: "pointerdown",
+        extraDetails: { type: "pointerdown", defaultPrevented: false },
+      },
+      {
+        type: TYPE.layout,
+        eventType: "paint",
+        startTime: 2,
+        endTime: 2.0001,
+        quad: [16, 514, 374, 514, 374, 596, 16, 596],
+      },
+    ];
+    const analysis = parseRecording(wrap(records));
+
+    expect(analysis.events[0].extra).toBe("type=pointerdown, defaultPrevented=false");
+    expect(analysis.events[1].extra).toBe("영역 358×82px @ (16, 514)");
   });
 
   it("CPU 스레드를 메인/기타로 나눠 합산한다", () => {

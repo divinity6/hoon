@@ -46,6 +46,18 @@ interface HoverState {
 export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWaterfallProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<HoverState | null>(null);
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const copyUrl = (url: string, index: number) => {
+    void navigator.clipboard.writeText(url).then(() => {
+      setCopiedIndex(index);
+      if (copyResetRef.current !== null) {
+        clearTimeout(copyResetRef.current);
+      }
+      copyResetRef.current = setTimeout(() => setCopiedIndex(null), 1200);
+    });
+  };
 
   if (requests.length === 0) {
     return <p className="text-sm text-muted-foreground">네트워크 요청이 없습니다.</p>;
@@ -118,12 +130,54 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
                 key={`${request.start}-${index}`}
                 onPointerEnter={handleRowPointer(request)}
                 onPointerMove={handleRowPointer(request)}
-                className="flex items-center gap-3 border-b border-border px-3 py-1 text-xs last:border-b-0 hover:bg-secondary"
+                className="group flex items-center gap-3 border-b border-border px-3 py-1 text-xs last:border-b-0 hover:bg-secondary"
               >
-                <span
-                  className={`w-44 shrink-0 truncate font-mono ${request.status >= 400 ? "text-destructive" : ""}`}
-                >
-                  {displayName(request.url)}
+                <span className="flex w-44 shrink-0 items-center gap-1">
+                  <span
+                    className={`min-w-0 truncate font-mono ${request.status >= 400 ? "text-destructive" : ""}`}
+                  >
+                    {displayName(request.url)}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="URL 복사"
+                    onClick={() => copyUrl(request.url, index)}
+                    className={`shrink-0 rounded p-0.5 text-muted-foreground transition hover:bg-border hover:text-foreground ${
+                      copiedIndex === index ? "" : "opacity-0 group-hover:opacity-100"
+                    }`}
+                  >
+                    {copiedIndex === index ? (
+                      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
+                        <path
+                          d="M3 8.5 6.5 12 13 4.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
+                        <rect
+                          x={5.5}
+                          y={5.5}
+                          width={8}
+                          height={8}
+                          rx={1.5}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.5}
+                        />
+                        <path
+                          d="M3.5 10.5h-1a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v1"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.5}
+                        />
+                      </svg>
+                    )}
+                  </button>
                 </span>
                 <div className="relative h-3.5 min-w-0 flex-1">
                   <div

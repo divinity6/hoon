@@ -1,4 +1,9 @@
-import { formatBytes, formatSeconds, type NetworkRequest } from "@/features/timeline";
+import {
+  formatAxisTime,
+  formatBytes,
+  formatSeconds,
+  type NetworkRequest,
+} from "@/features/timeline";
 import { SERIES_COLORS } from "../_constants/chartColors";
 
 interface TimelineNetworkWaterfallProps {
@@ -12,14 +17,14 @@ const SEGMENTS = [
   { key: "receive", label: "수신(receive)", color: SERIES_COLORS.aqua },
 ] as const;
 
-/** URL에서 표시용 짧은 경로를 뽑는다 (도메인 제외, 쿼리 제거). */
-const shortPath = (url: string): string => {
+/** URL의 마지막 경로 세그먼트(파일명)를 뽑는다 — 전체 URL은 행 hover 툴팁으로 제공. */
+const displayName = (url: string): string => {
   try {
     const parsed = new URL(url);
-    const path = parsed.pathname === "/" ? parsed.hostname : parsed.pathname;
-    return path.length > 42 ? `…${path.slice(-41)}` : path;
+    const segments = parsed.pathname.split("/").filter(Boolean);
+    return segments[segments.length - 1] ?? parsed.hostname;
   } catch {
-    return url.slice(0, 42);
+    return url;
   }
 };
 
@@ -29,7 +34,10 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
     return <p className="text-sm text-muted-foreground">네트워크 요청이 없습니다.</p>;
   }
 
-  const span = Math.max(range.end - range.start, 0.001);
+  // 막대 축은 전체 기록이 아닌 네트워크 활동 구간 기준 — 긴 기록에서 막대가 짓눌리는 것 방지
+  const netStart = Math.min(...requests.map((request) => request.start));
+  const netEnd = Math.max(...requests.map((request) => request.start + request.duration));
+  const span = Math.max(netEnd - netStart, 0.001);
 
   return (
     <div>
@@ -42,8 +50,17 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
         ))}
       </div>
       <div className="max-h-96 overflow-y-auto rounded-lg border border-border">
+        <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground">
+          <span className="w-44 shrink-0">요청</span>
+          <div className="flex min-w-0 flex-1 justify-between tabular-nums">
+            <span>{formatAxisTime(netStart)}</span>
+            <span>시작 시각 · 구간</span>
+            <span>{formatAxisTime(netEnd)}</span>
+          </div>
+          <span className="w-16 shrink-0 text-right">소요</span>
+        </div>
         {requests.map((request, index) => {
-          const left = ((request.start - range.start) / span) * 100;
+          const left = ((request.start - netStart) / span) * 100;
           const width = Math.max((request.duration / span) * 100, 0.4);
           const timingTotal = Math.max(
             request.timings.blocked + request.timings.wait + request.timings.receive,
@@ -64,7 +81,7 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
               <span
                 className={`w-44 shrink-0 truncate font-mono ${request.status >= 400 ? "text-destructive" : ""}`}
               >
-                {shortPath(request.url)}
+                {displayName(request.url)}
               </span>
               <div className="relative h-3.5 min-w-0 flex-1">
                 <div

@@ -142,7 +142,7 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
                     type="button"
                     aria-label="URL 복사"
                     onClick={() => copyUrl(request.url, index)}
-                    className={`shrink-0 rounded p-0.5 text-muted-foreground transition hover:bg-border hover:text-foreground ${
+                    className={`shrink-0 cursor-pointer rounded p-0.5 text-muted-foreground transition hover:bg-border hover:text-foreground ${
                       copiedIndex === index ? "" : "opacity-0 group-hover:opacity-100"
                     }`}
                   >

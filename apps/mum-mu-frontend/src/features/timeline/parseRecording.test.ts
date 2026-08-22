@@ -150,6 +150,29 @@ describe("parseRecording", () => {
     });
   });
 
+  it("스크립트·레이아웃 이벤트를 개별 목록으로 수집하고 시각순 정렬한다", () => {
+    const analysis = parseRecording(wrap(baseRecords()));
+
+    // script 3 + layout 2 = 5개, start 오름차순
+    expect(analysis.events).toHaveLength(5);
+    expect(analysis.events.map((event) => event.start)).toEqual([10, 10.05, 12, 12.04, 15]);
+    expect(analysis.events[0]).toEqual({
+      source: "script",
+      type: "timer-fired",
+      label: "details-x",
+      start: 10,
+      duration: expect.closeTo(0.1, 5) as number,
+    });
+    // details 없는 layout은 label null
+    expect(analysis.events[2]).toEqual({
+      source: "layout",
+      type: "layout",
+      label: null,
+      start: 12,
+      duration: expect.closeTo(0.05, 5) as number,
+    });
+  });
+
   it("CPU 스레드를 메인/기타로 나눠 합산한다", () => {
     const records = [
       {

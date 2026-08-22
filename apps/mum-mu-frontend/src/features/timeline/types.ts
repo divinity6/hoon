@@ -39,6 +39,19 @@ export interface EventBucket {
   layout: number;
 }
 
+/** 개별 이벤트 발생 (이벤트 타임라인 트랙용). */
+export interface TimelineEvent {
+  /** 레코드 출처 층 */
+  source: "script" | "layout";
+  /** eventType (예: event-dispatched, timer-fired, layout) */
+  type: string;
+  /** 세부 이름 (예: click, message, IntersectionObserver) — 없으면 null */
+  label: string | null;
+  start: number;
+  /** 소요 시간 (초) */
+  duration: number;
+}
+
 /** 50ms를 초과한 스크립트 작업. */
 export interface LongTask {
   start: number;
@@ -92,6 +105,8 @@ export interface TimelineAnalysis {
   cpu: CpuSample[];
   memory: MemorySample[];
   network: NetworkRequest[];
+  /** 시각순 정렬된 개별 이벤트 (상한 초과 시 앞부분만) */
+  events: TimelineEvent[];
   buckets: EventBucket[];
   longTasks: LongTask[];
   screenshots: ScreenshotFrame[];

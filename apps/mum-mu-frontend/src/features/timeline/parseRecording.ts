@@ -6,6 +6,7 @@ import type {
   NetworkRequest,
   ScreenshotFrame,
   TimelineAnalysis,
+  TimelineEvent,
 } from "./types";
 
 const RECORD_TYPE_PREFIX = "timeline-record-type-";
@@ -14,6 +15,7 @@ const FRAME_BUDGET = 1 / 60;
 const BUCKET_COUNT = 100;
 const MAX_CPU_SAMPLES = 600;
 const MAX_MEMORY_SAMPLES = 600;
+const MAX_EVENTS = 20000;
 const MAX_SCREENSHOTS = 16;
 const MAX_LONG_TASKS = 10;
 
@@ -120,6 +122,7 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
   const scriptStarts: number[] = [];
   const layoutStarts: number[] = [];
   const longTasks: LongTask[] = [];
+  const events: TimelineEvent[] = [];
   const recordCounts: Record<string, number> = {};
   let frameCount = 0;
   let slowFrameCount = 0;
@@ -197,9 +200,16 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
         scriptIntervals.push([startTime, endTime]);
         scriptStarts.push(startTime);
         const duration = endTime - startTime;
+        const eventType = asString(item.eventType) ?? "script";
+        const details = asString(item.details);
+        events.push({
+          source: "script",
+          type: eventType,
+          label: details,
+          start: startTime,
+          duration,
+        });
         if (duration > LONG_TASK_THRESHOLD) {
-          const eventType = asString(item.eventType) ?? "script";
-          const details = asString(item.details);
           longTasks.push({
             start: startTime,
             duration,
@@ -214,6 +224,13 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
         }
         layoutIntervals.push([startTime, endTime]);
         layoutStarts.push(startTime);
+        events.push({
+          source: "layout",
+          type: asString(item.eventType) ?? "layout",
+          label: null,
+          start: startTime,
+          duration: endTime - startTime,
+        });
         break;
       }
       case "rendering-frame": {
@@ -279,6 +296,7 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
 
   network.sort((a, b) => a.start - b.start);
   longTasks.sort((a, b) => b.duration - a.duration);
+  events.sort((a, b) => a.start - b.start);
 
   return {
     summary: {
@@ -306,6 +324,7 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
       MAX_MEMORY_SAMPLES,
     ),
     network,
+    events: events.slice(0, MAX_EVENTS),
     buckets,
     longTasks: longTasks.slice(0, MAX_LONG_TASKS),
     screenshots: sampleEvenly(

@@ -4,6 +4,7 @@ import { formatSeconds, useTimelineRecording } from "@/features/timeline";
 import { TimelineCpuChart } from "./TimelineCpuChart";
 import { TimelineDensityChart } from "./TimelineDensityChart";
 import { TimelineDropzone } from "./TimelineDropzone";
+import { TimelineEventsChart } from "./TimelineEventsChart";
 import { TimelineFilmstrip } from "./TimelineFilmstrip";
 import { TimelineLongTasks } from "./TimelineLongTasks";
 import { TimelineMemoryChart } from "./TimelineMemoryChart";
@@ -64,6 +65,11 @@ export function TimelineClient() {
           <section>
             <h2 className="mb-3 text-base font-semibold">이벤트 밀도</h2>
             <TimelineDensityChart buckets={analysis.buckets} />
+          </section>
+
+          <section>
+            <h2 className="mb-3 text-base font-semibold">이벤트 타임라인</h2>
+            <TimelineEventsChart events={analysis.events} range={analysis.timeRange} />
           </section>
 
           <section>

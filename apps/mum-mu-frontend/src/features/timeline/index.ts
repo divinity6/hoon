@@ -9,5 +9,6 @@ export type {
   ParsePhase,
   ScreenshotFrame,
   TimelineAnalysis,
+  TimelineEvent,
   TimelineSummary,
 } from "./types";

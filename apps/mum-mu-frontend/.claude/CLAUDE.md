@@ -15,8 +15,10 @@ src/
 │   ├── sample/upload/          → S3 이미지 업로드 샘플 (page + _components/UploadClient)
 │   ├── perf/timeline/          → Safari 타임라인 성능 분석 도구
 │   │   ├── page.tsx            → TimelinePage (서버, 얇은 진입점)
-│   │   ├── _components/        → TimelineClient(경계 루트), Dropzone·SummaryCards·차트들
-│   │   └── _constants/         → chartColors (dataviz 검증 팔레트)
+│   │   ├── _components/        → TimelineClient(경계 루트, 파싱 상태) → TimelineReport(뷰포트 상태 소유·조립)
+│   │   │                         TimelineTracks(공유 시간축 컨테이너: 줌·팬·브러시·크로스헤어 오버레이) + Track 차트 4종
+│   │   │                         (Cpu·Memory·Density·Events), RangeStats(선택 구간 통계), NetworkWaterfall·LongTasks·Filmstrip
+│   │   └── _constants/         → chartColors (dataviz 검증 팔레트), chartLayout (트랙 공통 viewBox·여백·좌표 변환)
 │   ├── globals.css             → Tailwind 전역 스타일
 │   ├── api/upload/presigned/   → S3 Presigned URL 발급 API (POST)
 │   └── api/images/             → 업로드된 이미지 목록 API (GET)
@@ -24,7 +26,8 @@ src/
 │   ├── chat/                   → 채팅 도메인 공유 자산 (화면 조립은 app/chat/_components가 소유)
 │   │   └── useChat.ts          → 채팅 상태 훅 — 현재 mock 응답, mum-mu-backend 연결 시 교체
 │   ├── timeline/               → 타임라인 분석 도메인 — parseRecording(방어적 파싱·집계),
-│   │                             parse.worker(파싱 전용 워커), useTimelineRecording 훅
+│   │                             parse.worker(파싱 전용 워커), useTimelineRecording 훅,
+│   │                             viewport(줌·팬·눈금·구간 통계 순수 함수) + useTimelineViewport 훅(뷰·선택·호버 상태)
 │   └── upload/                 → S3 업로드 도메인 — useUpload 훅 (Presigned 발급 → PUT → 목록 갱신)
 e2e/                            → Playwright e2e 테스트
 scripts/                        → first-load-size.mjs (라우트별 첫 로드 크기 측정, Next 16에서 제거된 빌드 출력 크기 컬럼 대체)

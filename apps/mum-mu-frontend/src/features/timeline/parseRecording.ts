@@ -1,9 +1,9 @@
 import type {
   CpuSample,
-  EventBucket,
   LongTask,
   MemorySample,
   NetworkRequest,
+  NetworkSource,
   ScreenshotFrame,
   TimelineAnalysis,
   TimelineEvent,
@@ -12,7 +12,6 @@ import type {
 const RECORD_TYPE_PREFIX = "timeline-record-type-";
 const LONG_TASK_THRESHOLD = 0.05;
 const FRAME_BUDGET = 1 / 60;
-const BUCKET_COUNT = 100;
 const MAX_CPU_SAMPLES = 600;
 const MAX_MEMORY_SAMPLES = 600;
 const MAX_EVENTS = 20000;
@@ -95,6 +94,25 @@ const sampleEvenly = <T>(items: T[], limit: number): T[] => {
   });
 };
 
+/**
+ * Safari HAR 확장 필드 `_fetchType`을 응답 출처로 매핑한다.
+ * WebKit HARBuilder가 내보내는 문자열: "Network Load" | "Memory Cache" | "Disk Cache" | "Service Worker".
+ */
+const toNetworkSource = (value: unknown): NetworkSource => {
+  switch (asString(value)) {
+    case "Network Load":
+      return "network";
+    case "Memory Cache":
+      return "memory-cache";
+    case "Disk Cache":
+      return "disk-cache";
+    case "Service Worker":
+      return "service-worker";
+    default:
+      return "unknown";
+  }
+};
+
 /** HAR entry 1건을 NetworkRequest로 변환한다. 필수 필드가 없으면 null. */
 const toNetworkRequest = (record: Record<string, unknown>): NetworkRequest | null => {
   const entry = record.entry;
@@ -121,6 +139,8 @@ const toNetworkRequest = (record: Record<string, unknown>): NetworkRequest | nul
     method: (request && asString(request.method)) ?? "GET",
     status: (response && asNumber(response.status)) ?? 0,
     mimeType: (content && asString(content.mimeType)) ?? "",
+    source: toNetworkSource(entry._fetchType),
+    transferSize: response ? asNumber(response._transferSize) : null,
     start: startEpoch - archiveStartTime,
     duration: (asNumber(entry.time) ?? 0) / 1000,
     size: (content && asNumber(content.size)) ?? 0,
@@ -316,19 +336,9 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
     ...network.map((request) => request.start + request.duration),
   );
   const span = Math.max(end - start, 0.001);
-
-  const buckets: EventBucket[] = Array.from({ length: BUCKET_COUNT }, (_, i) => {
-    return { t: start + ((i + 0.5) * span) / BUCKET_COUNT, script: 0, layout: 0 };
+  const cacheHits = network.filter((request) => {
+    return request.source !== "network" && request.source !== "unknown";
   });
-  const bucketIndex = (t: number): number => {
-    return Math.min(Math.max(Math.floor(((t - start) / span) * BUCKET_COUNT), 0), BUCKET_COUNT - 1);
-  };
-  for (const t of scriptStarts) {
-    buckets[bucketIndex(t)].script += 1;
-  }
-  for (const t of layoutStarts) {
-    buckets[bucketIndex(t)].layout += 1;
-  }
 
   network.sort((a, b) => a.start - b.start);
   longTasks.sort((a, b) => b.duration - a.duration);
@@ -342,6 +352,8 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
       layoutBusyTime: mergedDuration(layoutIntervals),
       networkCount: network.length,
       networkBytes: network.reduce((sum, request) => sum + request.size, 0),
+      cacheHitCount: cacheHits.length,
+      cacheHitBytes: cacheHits.reduce((sum, request) => sum + request.size, 0),
       cpuAverage:
         cpu.length > 0 ? cpu.reduce((sum, sample) => sum + sample.usage, 0) / cpu.length : 0,
       cpuPeak: cpu.length > 0 ? Math.max(...cpu.map((sample) => sample.usage)) : 0,
@@ -361,7 +373,6 @@ export const parseRecording = (raw: unknown): TimelineAnalysis => {
     ),
     network,
     events: events.slice(0, MAX_EVENTS),
-    buckets,
     longTasks: longTasks.slice(0, MAX_LONG_TASKS),
     screenshots: sampleEvenly(
       screenshots.sort((a, b) => a.t - b.t),

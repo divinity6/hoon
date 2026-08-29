@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAxisTime, formatBytes, formatSeconds } from "./format";
+import { formatAxisTime, formatBytes, formatInstant, formatSeconds } from "./format";
 
 describe("formatSeconds", () => {
   it("1초 이상은 초 단위 소수 2자리", () => {
@@ -22,8 +22,24 @@ describe("formatBytes", () => {
   });
 });
 
+describe("formatInstant", () => {
+  it("구간 폭이 넓을수록 자릿수를 줄이고, 좁으면 소수 4자리까지 늘린다", () => {
+    expect(formatInstant(147.918, 200)).toBe("148s");
+    expect(formatInstant(147.918, 31.7)).toBe("147.9s");
+    expect(formatInstant(147.918, 2.6)).toBe("147.92s");
+    expect(formatInstant(5.00123, 0.02)).toBe("5.0012s");
+  });
+});
+
 describe("formatAxisTime", () => {
-  it("축 라벨용 소수 1자리 초", () => {
+  it("기본(눈금 0.1s)은 소수 1자리 초", () => {
     expect(formatAxisTime(14.96)).toBe("15.0s");
+  });
+
+  it("눈금 간격에 따라 자릿수가 달라지고 10ms 미만은 ms 표기", () => {
+    expect(formatAxisTime(12, 2)).toBe("12s");
+    expect(formatAxisTime(1.234, 0.01)).toBe("1.23s");
+    expect(formatAxisTime(1.234, 0.005)).toBe("1234ms");
+    expect(formatAxisTime(1.2345, 0.0005)).toBe("1234.5ms");
   });
 });

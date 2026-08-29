@@ -2,17 +2,36 @@
 
 import { useRef, useState } from "react";
 import {
-  formatAxisTime,
   formatBytes,
+  formatInstant,
   formatSeconds,
+  overlaps,
   type NetworkRequest,
+  type NetworkSource,
+  type TimeRange,
 } from "@/features/timeline";
 import { SERIES_COLORS } from "../_constants/chartColors";
 
 interface TimelineNetworkWaterfallProps {
   requests: NetworkRequest[];
-  range: { start: number; end: number };
+  range: TimeRange;
+  /** 브러시 선택 또는 확대 구간 — 있으면 겹치는 요청만 표시하고 막대 축도 이 구간 기준 */
+  focus: TimeRange | null;
 }
+
+const SOURCE_LABEL: Record<Exclude<NetworkSource, "network">, string> = {
+  "memory-cache": "메모리 캐시",
+  "disk-cache": "디스크 캐시",
+  "service-worker": "서비스워커",
+  unknown: "출처 미상",
+};
+
+const SOURCE_BADGE: Record<Exclude<NetworkSource, "network">, string> = {
+  "memory-cache": "mem",
+  "disk-cache": "disk",
+  "service-worker": "sw",
+  unknown: "?",
+};
 
 const SEGMENTS = [
   { key: "blocked", label: "대기(blocked)", color: SERIES_COLORS.blue },
@@ -43,7 +62,11 @@ interface HoverState {
 }
 
 /** 네트워크 요청 워터폴 — 시작 시각·소요 구간(blocked/wait/receive)을 행 단위로 표시. */
-export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWaterfallProps) {
+export function TimelineNetworkWaterfall({
+  requests,
+  range,
+  focus,
+}: TimelineNetworkWaterfallProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<HoverState | null>(null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -63,9 +86,17 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
     return <p className="text-sm text-muted-foreground">네트워크 요청이 없습니다.</p>;
   }
 
-  // 막대 축은 전체 기록이 아닌 네트워크 활동 구간 기준 — 긴 기록에서 막대가 짓눌리는 것 방지
-  const netStart = Math.min(...requests.map((request) => request.start));
-  const netEnd = Math.max(...requests.map((request) => request.start + request.duration));
+  const shown = focus
+    ? requests.filter((request) => {
+        return overlaps({ start: request.start, end: request.start + request.duration }, focus);
+      })
+    : requests;
+
+  // 막대 축은 전체 기록이 아닌 네트워크 활동 구간(또는 포커스 구간) 기준 — 긴 기록에서 막대가 짓눌리는 것 방지
+  const netStart = focus ? focus.start : Math.min(...shown.map((request) => request.start));
+  const netEnd = focus
+    ? focus.end
+    : Math.max(...shown.map((request) => request.start + request.duration));
   const span = Math.max(netEnd - netStart, 0.001);
 
   const handleRowPointer = (request: NetworkRequest) => (event: React.PointerEvent) => {
@@ -110,17 +141,28 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
           onPointerLeave={() => setHover(null)}
         >
           <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground">
-            <span className="w-44 shrink-0">요청</span>
+            <span className="w-44 shrink-0">
+              요청 {focus ? `${shown.length}/${requests.length}건 (구간)` : `${requests.length}건`}
+            </span>
             <div className="flex min-w-0 flex-1 justify-between tabular-nums">
-              <span>{formatAxisTime(netStart)}</span>
+              <span>{formatInstant(netStart - range.start, span)}</span>
               <span>시작 시각 | 구간</span>
-              <span>{formatAxisTime(netEnd)}</span>
+              <span>{formatInstant(netEnd - range.start, span)}</span>
             </div>
             <span className="w-16 shrink-0 text-right">소요</span>
           </div>
-          {requests.map((request, index) => {
-            const left = ((request.start - netStart) / span) * 100;
-            const width = Math.max((request.duration / span) * 100, 0.4);
+          {shown.length === 0 ? (
+            <p className="px-3 py-4 text-xs text-muted-foreground">
+              이 구간에 겹치는 요청이 없습니다.
+            </p>
+          ) : null}
+          {shown.map((request, index) => {
+            const left = Math.max(((request.start - netStart) / span) * 100, 0);
+            const right = Math.min(
+              ((request.start + request.duration - netStart) / span) * 100,
+              100,
+            );
+            const width = Math.max(right - left, 0.4);
             const timingTotal = Math.max(
               request.timings.blocked + request.timings.wait + request.timings.receive,
               0.001,
@@ -138,6 +180,14 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
                   >
                     {displayName(request.url)}
                   </span>
+                  {request.source !== "network" ? (
+                    <span
+                      className="shrink-0 rounded border border-border px-1 font-mono text-[10px] leading-4 text-muted-foreground"
+                      title={SOURCE_LABEL[request.source]}
+                    >
+                      {SOURCE_BADGE[request.source]}
+                    </span>
+                  ) : null}
                   <button
                     type="button"
                     aria-label="URL 복사"
@@ -218,6 +268,10 @@ export function TimelineNetworkWaterfall({ requests, range }: TimelineNetworkWat
             <p className="mt-1.5 text-muted-foreground">
               status {hover.request.status} | {hover.request.mimeType || "unknown"} |{" "}
               {formatBytes(hover.request.size)}
+              {hover.request.transferSize !== null
+                ? ` (전송 ${formatBytes(hover.request.transferSize)})`
+                : ""}
+              {hover.request.source !== "network" ? ` | ${SOURCE_LABEL[hover.request.source]}` : ""}
             </p>
             <p className="text-muted-foreground">
               시작 {formatSeconds(hover.request.start - range.start)} | 소요{" "}

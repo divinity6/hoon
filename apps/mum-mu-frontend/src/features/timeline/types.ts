@@ -11,12 +11,23 @@ export interface CpuSample {
   otherThreads: number;
 }
 
+/** 응답 출처 — Safari HAR 확장 필드 `_fetchType` 매핑. 캐시 히트 판별용. */
+export type NetworkSource =
+  | "network"
+  | "memory-cache"
+  | "disk-cache"
+  | "service-worker"
+  | "unknown";
+
 /** 네트워크 요청 요약 (HAR entry에서 추출). */
 export interface NetworkRequest {
   url: string;
   method: string;
   status: number;
   mimeType: string;
+  source: NetworkSource;
+  /** 실제 전송 바이트 (헤더 포함) — blob: 등 미측정은 null */
+  transferSize: number | null;
   /** 타임라인 상대 시작 시각 (초) */
   start: number;
   /** 전체 소요 시간 (초) */
@@ -31,12 +42,39 @@ export interface NetworkRequest {
   };
 }
 
-/** 시간 버킷별 이벤트 밀도. */
+/** 시간 버킷별 이벤트 밀도 (뷰포트 기준으로 클라이언트에서 재집계). */
 export interface EventBucket {
   /** 버킷 중앙 시각 (초) */
   t: number;
   script: number;
   layout: number;
+}
+
+/** 시간축 구간 (타임라인 상대 초). 뷰포트·브러시 선택 모두 이 형태. */
+export interface TimeRange {
+  start: number;
+  end: number;
+}
+
+/** 브러시 선택·뷰포트 구간의 집계 지표. */
+export interface RangeStats {
+  duration: number;
+  /** CPU 샘플이 구간에 없으면 null */
+  cpuAverage: number | null;
+  cpuPeak: number | null;
+  mainThreadAverage: number | null;
+  /** memory 샘플이 구간에 없으면 null */
+  memoryPeakBytes: number | null;
+  jsHeapPeakBytes: number | null;
+  /** 구간과 겹치는 스크립트 이벤트의 병합 점유 시간 (초, 구간으로 클리핑) */
+  scriptBusyTime: number;
+  scriptEventCount: number;
+  layoutEventCount: number;
+  /** 구간 안에서 시작한 50ms 초과 스크립트 수 */
+  longTaskCount: number;
+  /** 구간과 겹치는 요청 수·본문 바이트 */
+  networkCount: number;
+  networkBytes: number;
 }
 
 /** 개별 이벤트 발생 (이벤트 타임라인 트랙용). */
@@ -88,6 +126,9 @@ export interface TimelineSummary {
   layoutBusyTime: number;
   networkCount: number;
   networkBytes: number;
+  /** 메모리·디스크 캐시·서비스워커에서 응답된 요청 수 (`_fetchType` 기준) */
+  cacheHitCount: number;
+  cacheHitBytes: number;
   cpuAverage: number;
   cpuPeak: number;
   frameCount: number;
@@ -109,11 +150,10 @@ export interface TimelineAnalysis {
   network: NetworkRequest[];
   /** 시각순 정렬된 개별 이벤트 (상한 초과 시 앞부분만) */
   events: TimelineEvent[];
-  buckets: EventBucket[];
   longTasks: LongTask[];
   screenshots: ScreenshotFrame[];
   /** 실제 레코드가 존재하는 시간 범위 (초) */
-  timeRange: { start: number; end: number };
+  timeRange: TimeRange;
 }
 
 /** 파싱 진행 단계. */

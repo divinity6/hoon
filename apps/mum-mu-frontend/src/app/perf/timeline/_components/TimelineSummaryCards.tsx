@@ -21,7 +21,9 @@ export function TimelineSummaryCards({ summary }: TimelineSummaryCardsProps) {
     {
       label: "네트워크",
       value: `${summary.networkCount}건`,
-      note: formatBytes(summary.networkBytes),
+      note: `${formatBytes(summary.networkBytes)} | 캐시 ${summary.cacheHitCount}건${
+        summary.cacheHitCount > 0 ? ` ${formatBytes(summary.cacheHitBytes)}` : ""
+      }`,
     },
     {
       label: "CPU 평균 / 피크",
@@ -44,12 +46,14 @@ export function TimelineSummaryCards({ summary }: TimelineSummaryCardsProps) {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]">
       {tiles.map((tile) => (
         <div key={tile.label} className="rounded-lg border border-border p-4">
           <p className="text-xs text-muted-foreground">{tile.label}</p>
-          <p className="mt-1 text-lg font-semibold">{tile.value}</p>
-          {tile.note ? <p className="text-xs text-muted-foreground">{tile.note}</p> : null}
+          <p className="mt-1 text-lg font-semibold tabular-nums">{tile.value}</p>
+          {tile.note ? (
+            <p className="text-xs tabular-nums text-muted-foreground">{tile.note}</p>
+          ) : null}
         </div>
       ))}
     </div>

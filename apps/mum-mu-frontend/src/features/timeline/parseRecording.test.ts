@@ -47,15 +47,26 @@ const layoutRecord = (startTime: number, endTime: number, eventType = "layout") 
   endTime,
 });
 
-const networkRecord = (archiveStartTime: number, startEpochSec: number, timeMs: number) => ({
+const networkRecord = (
+  archiveStartTime: number,
+  startEpochSec: number,
+  timeMs: number,
+  extra: Record<string, unknown> = {},
+) => ({
   type: TYPE.network,
   archiveStartTime,
   entry: {
     startedDateTime: new Date(startEpochSec * 1000).toISOString(),
     time: timeMs,
     request: { method: "POST", url: "https://example.com/api/data?x=1" },
-    response: { status: 200, content: { size: 1234, mimeType: "text/html" } },
+    response: {
+      status: 200,
+      content: { size: 1234, mimeType: "text/html" },
+      _transferSize: 1500,
+    },
     timings: { blocked: -1, wait: 200, receive: 50 },
+    _fetchType: "Network Load",
+    ...extra,
   },
 });
 
@@ -115,6 +126,28 @@ describe("parseRecording", () => {
     expect(request.mimeType).toBe("text/html");
     // 미측정(-1) timing은 0으로 정규화
     expect(request.timings).toEqual({ blocked: 0, wait: 200, receive: 50 });
+    expect(request.source).toBe("network");
+    expect(request.transferSize).toBe(1500);
+  });
+
+  it("_fetchType으로 캐시 응답을 구분하고 요약에 히트 수·바이트를 남긴다", () => {
+    const analysis = parseRecording(
+      wrap([
+        ...baseRecords(),
+        networkRecord(1000, 1011, 1, { _fetchType: "Disk Cache" }),
+        networkRecord(1000, 1012, 1, { _fetchType: "Memory Cache" }),
+        networkRecord(1000, 1013, 1, { _fetchType: undefined }),
+      ]),
+    );
+
+    expect(analysis.network.map((request) => request.source)).toEqual([
+      "network",
+      "disk-cache",
+      "memory-cache",
+      "unknown",
+    ]);
+    expect(analysis.summary.cacheHitCount).toBe(2);
+    expect(analysis.summary.cacheHitBytes).toBe(1234 * 2);
   });
 
   it("50ms 초과 스크립트를 롱태스크로 수집하고 소요 시간 내림차순 정렬한다", () => {
@@ -124,16 +157,6 @@ describe("parseRecording", () => {
     expect(analysis.longTasks[0].duration).toBeCloseTo(0.15, 5);
     expect(analysis.longTasks[0].label).toBe("event-dispatched");
     expect(analysis.longTasks[1].label).toBe("timer-fired — details-x");
-  });
-
-  it("이벤트 밀도를 시간 버킷으로 집계한다", () => {
-    const analysis = parseRecording(wrap(baseRecords()));
-
-    expect(analysis.buckets).toHaveLength(100);
-    // span 10초 → 버킷 폭 0.1초. 스크립트 시작 10·10.05 → 0번, 15 → 50번
-    expect(analysis.buckets[0].script).toBe(2);
-    expect(analysis.buckets[50].script).toBe(1);
-    expect(analysis.buckets[20].layout).toBe(2);
   });
 
   it("record type별 개수를 짧은 이름으로 집계하고 모르는 타입은 개수만 남기고 무시한다", () => {

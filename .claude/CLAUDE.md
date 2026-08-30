@@ -16,7 +16,8 @@ packages/ui       → @hoon/ui (공유 React 컴포넌트, shadcn 스타일)
 packages/utils    → @hoon/utils (cn, formatDate 등 순수 TS 유틸)
 packages/config   → @hoon/config (tsconfig, eslint, tailwind CSS 공유)
 packages/aws      → @hoon/aws (AWS SDK 유틸 - CloudFront invalidation, S3 Presigned URL 등)
-reference/        → 디자인·테스트 참고 원본 (포트폴리오 PDF 렌더·추출물, 브랜드 제작물, 타임라인 실파일 — 코드 아님, 빌드 제외; reference/README.md)
+design/           → 디자인 원본 (포트폴리오 PDF 렌더·추출 로고, 브랜드 제작물 — 코드 아님, 빌드 제외; design/README.md)
+samples/          → 실데이터 샘플 (타임라인 recording 실파일, git 제외; samples/README.md)
 ```
 
 ## 커밋 컨벤션

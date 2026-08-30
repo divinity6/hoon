@@ -1,6 +1,6 @@
 # mum-mu-frontend 디자인 시스템 (mum-mu)
 
-2025 포트폴리오 PDF(`reference/portfolio-2025/` — 원본 pdf는 git 제외, 페이지 렌더 `pages/`·추출물 `extracted/`는 커밋, Illustrator 제작 26쪽)의 분위기·로고를 웹으로 옮긴 것 (2026-08-30).
+2025 포트폴리오 PDF(`design/portfolio-2025/` — 원본 pdf는 git 제외, 페이지 렌더 `pages/`·추출물 `extracted/`는 커밋, Illustrator 제작 26쪽)의 분위기·로고를 웹으로 옮긴 것 (2026-08-30).
 브랜드명 **mum-mu** — 도메인(mum-mu.com)과 1:1. PDF의 콘셉트 단어 kombiniert는 웹에서 쓰지 않는다 (도메인 ≠ 화면 이름이면 사용자가 혼란, 2026-08-30 결정). 연도 표기("2026 Portfolio")도 매년 갈아야 하는 부채라 뺐다.
 
 ## 원칙
@@ -38,7 +38,7 @@
 | M 마크 (평면) | `src/app/_constants/brandMark.ts` → `_components/BrandMark.tsx` | 인라인 SVG 패스 | PDF K 마크와 같은 조형 문법(둥근 블록 + 삼각 컷 1개 + 반원 홈 2개)으로 새로 그림. 골 깊이 54·입구 30~126·하단 1/4·3/4 홈 r 3.4 (변형 3+4+4안 비교 후 확정), `currentColor` |
 | 파비콘 | `src/app/icon.svg` | SVG (Next 규약 파일) | 다크 라운드 사각 + 노랑 M |
 | 3D M (히어로) | `_components/HomeLogoScene.tsx` (Three.js) + 폴백 `public/brand/m-3d.webp` (10KB, 1040×770) | 실시간 3D + 래스터 폴백 | `BRAND_MARK_PATH_3D`(홈 r 6.5 — 베벨이 홈을 삼키지 않도록 PDF 3D K처럼 2배)를 `ExtrudeGeometry`(depth 14, bevel 8/5.5)로 돌출. 폴백은 씬을 헤드리스로 찍은 것 — 같은 host 비율이라 크로스페이드 시 위치가 맞음 |
-| 참고 원본 | `reference/portfolio-2025/extracted/`(K 원본 svg·png), `reference/brand/`(m-mark.svg, 비교안 compare*.png, 3D 캡처 png) | svg·png | 제작 과정·원본 보관 — 코드 정본은 `_constants/brandMark.ts` |
+| 참고 원본 | `design/portfolio-2025/extracted/`(K 원본 svg·png), `design/brand/`(m-mark.svg, 비교안 compare*.png, 3D 캡처 png) | svg·png | 제작 과정·원본 보관 — 코드 정본은 `_constants/brandMark.ts` |
 
 - 자산은 CDN(`cdn.mum-mu.com`)이 아닌 **앱 번들**에 둔다 — `mum-mu.com`이 이미 CloudFront 뒤라 인스턴스가 반복 서빙하지 않고, 브랜드 자산은 코드와 배포 단위가 묶여야 신구 혼재가 없다. `cdn.mum-mu.com`은 사용자 업로드·가변 크기 이미지용
 - `public/brand/*`는 파일명에 해시가 없어 교체 시 CloudFront 무효화 필요 (배포 파이프라인이 자동 수행). 내용이 바뀌면 파일명에 버전을 붙이는 쪽이 안전
@@ -78,4 +78,4 @@ dataviz 검증기(`validate_palette.js --mode dark --surface #111111`) 통과 �
 - `HomeLogoScene`: 환경맵·톤매핑 없이 조명만으로 PDF K 렌더의 3단(흰 하이라이트 / 노랑 중간 / 올리브 그림자) 재현 — DirectionalLight key + PointLight hotspot + rim + HemisphereLight(하늘 노랑/바닥 올리브) + AmbientLight(올리브). RoomEnvironment+ACES 조합은 노랑이 크림색으로 탈색돼 폐기
 - 상호작용: 포인터 위치 → 기울기 목표(±0.35/±0.25rad), 프레임마다 lerp. 화면 밖(IntersectionObserver)·탭 비활성·`prefers-reduced-motion`에서는 루프 정지(정지 시 1프레임만 렌더). DPR 상한 2, `powerPreference: low-power`
 - `preserveDrawingBuffer: true`는 폴백 이미지 재생성(헤드리스 `canvas.toDataURL`)을 위한 것 — 소형 캔버스 1개라 비용 무시
-- 폴백 재생성 (`reference/brand/m-3d.png`가 현재 캡처 원본): `pnpm build && pnpm start` → Playwright(`--use-angle=swiftshader`, `reducedMotion: "reduce"`)로 `[data-testid="home-logo-scene"] canvas`를 `toDataURL` → sharp webp. `public/` 파일을 서버 실행 중에 추가하면 `next start`가 404를 내므로(공개 파일 목록을 기동 시 캐시) 서버 재시작 필요
+- 폴백 재생성 (`design/brand/m-3d.png`가 현재 캡처 원본): `pnpm build && pnpm start` → Playwright(`--use-angle=swiftshader`, `reducedMotion: "reduce"`)로 `[data-testid="home-logo-scene"] canvas`를 `toDataURL` → sharp webp. `public/` 파일을 서버 실행 중에 추가하면 `next start`가 404를 내므로(공개 파일 목록을 기동 시 캐시) 서버 재시작 필요

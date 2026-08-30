@@ -41,3 +41,7 @@ pnpm-debug.log*
 # IDE
 .idea
 .vscode
+
+# reference 대용량 원본 (GitHub 100MB 한도·clone 비대화 방지 — reference/README.md)
+reference/portfolio-2025/portfolio_ref.pdf
+reference/timeline-recordings/*.json

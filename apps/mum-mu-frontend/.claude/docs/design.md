@@ -37,7 +37,7 @@
 |------|------|------|------|
 | M 마크 (평면) | `src/app/_constants/brandMark.ts` → `_components/BrandMark.tsx` | 인라인 SVG 패스 | PDF K 마크와 같은 조형 문법(둥근 블록 + 삼각 컷 1개 + 반원 홈 2개)으로 새로 그림. 골 깊이 54·입구 30~126·하단 1/4·3/4 홈 r 3.4 (변형 3+4+4안 비교 후 확정), `currentColor` |
 | 파비콘 | `src/app/icon.svg` | SVG (Next 규약 파일) | 다크 라운드 사각 + 노랑 M |
-| 3D M (히어로) | `_components/HomeLogoScene.tsx` (Three.js) + 폴백 `public/brand/m-3d.webp` (10KB, 1040×770) | 실시간 3D + 래스터 폴백 | `BRAND_MARK_PATH_3D`(홈 r 6.5 — 베벨이 홈을 삼키지 않도록 PDF 3D K처럼 2배)를 `ExtrudeGeometry`(depth 14, bevel 8/5.5)로 돌출. 폴백은 씬을 헤드리스로 찍은 것 — 같은 host 비율이라 크로스페이드 시 위치가 맞음 |
+| 3D M (히어로) | `_components/HomeLogoScene.tsx` (Three.js) + 폴백 `public/brand/m-3d.webp` (10KB, 1040×770) | 실시간 3D + 래스터 폴백 | `BRAND_MARK_PATH_3D`(오목 모서리 — 골 꼭짓점·홈 — 반지름 10)를 `ExtrudeGeometry`(depth 14, bevelThickness 8 / bevelSize 4.5)로 돌출. **규칙: 오목 반지름 > bevelSize + 여유** — 베벨이 윤곽을 안쪽으로 밀 때 오목 모서리가 베벨보다 작으면 윤곽이 자기 교차해 실제 GPU에서 꼭짓점이 깨지고 홈이 뭉개진다(SwiftShader에선 안 보여서 놓쳤던 문제). 폴백은 씬을 헤드리스로 찍은 것 — 같은 host 비율이라 크로스페이드 시 위치가 맞음 |
 | 참고 원본 | `design-assets/portfolio-2025/extracted/`(K 원본 svg·png), `design-assets/brand/`(m-mark.svg, 비교안 compare*.png, 3D 캡처 png) | svg·png | 제작 과정·원본 보관 — 코드 정본은 `_constants/brandMark.ts` |
 
 - 자산은 CDN(`cdn.mum-mu.com`)이 아닌 **앱 번들**에 둔다 — `mum-mu.com`이 이미 CloudFront 뒤라 인스턴스가 반복 서빙하지 않고, 브랜드 자산은 코드와 배포 단위가 묶여야 신구 혼재가 없다. `cdn.mum-mu.com`은 사용자 업로드·가변 크기 이미지용
@@ -76,6 +76,7 @@ dataviz 검증기(`validate_palette.js --mode dark --surface #111111`) 통과 �
 ## 3D 히어로 (`HomeLogo` + `HomeLogoScene`)
 - `HomeLogo`(client): `next/dynamic({ ssr:false })`로 씬을 분리 로드 — three.js 청크 **149KB gzip**은 대문 첫 로드(`/` 153.0KB, 도입 전 151.5KB)에 포함되지 않음. 폴백 `<Image priority>`를 먼저 그리고, 이미지 `onLoad` 후 씬을 페이드인(빈 자리 방지). WebGL 컨텍스트 없음·렌더러 초기화 실패 시 이미지 유지
 - `HomeLogoScene`: 환경맵·톤매핑 없이 조명만으로 PDF K 렌더의 3단(흰 하이라이트 / 노랑 중간 / 올리브 그림자) 재현 — DirectionalLight key + PointLight hotspot + rim + HemisphereLight(하늘 노랑/바닥 올리브) + AmbientLight(올리브). RoomEnvironment+ACES 조합은 노랑이 크림색으로 탈색돼 폐기
+- 지오메트리 검증은 반드시 실제 GPU(Metal)로 — SwiftShader는 자기 교차 윤곽의 z-fighting을 숨긴다
 - 상호작용: 포인터 위치 → 기울기 목표(±0.35/±0.25rad), 프레임마다 lerp. 화면 밖(IntersectionObserver)·탭 비활성·`prefers-reduced-motion`에서는 루프 정지(정지 시 1프레임만 렌더). DPR 상한 2, `powerPreference: low-power`
 - `preserveDrawingBuffer: true`는 폴백 이미지 재생성(헤드리스 `canvas.toDataURL`)을 위한 것 — 소형 캔버스 1개라 비용 무시
-- 폴백 재생성 (`design-assets/brand/m-3d.png`가 현재 캡처 원본): `pnpm build && pnpm start` → Playwright(`--use-angle=swiftshader`, `reducedMotion: "reduce"`)로 `[data-testid="home-logo-scene"] canvas`를 `toDataURL` → sharp webp. `public/` 파일을 서버 실행 중에 추가하면 `next start`가 404를 내므로(공개 파일 목록을 기동 시 캐시) 서버 재시작 필요
+- 폴백 재생성 (`design-assets/brand/m-3d.png`가 현재 캡처 원본): `pnpm build && pnpm start` → Playwright(`--use-gl=angle --use-angle=metal --ignore-gpu-blocklist`로 **실제 GPU** 사용, `reducedMotion: "reduce"`)로 `[data-testid="home-logo-scene"] canvas`를 `toDataURL` → sharp webp. `public/` 파일을 서버 실행 중에 추가하면 `next start`가 404를 내므로(공개 파일 목록을 기동 시 캐시) 서버 재시작 필요

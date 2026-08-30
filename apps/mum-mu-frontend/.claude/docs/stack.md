@@ -8,6 +8,10 @@
 - 빌드: dev는 webpack 고정(`next dev --webpack`, Turbopack이 pnpm 모노레포에서 패닉), prod는 Turbopack(Next 16 기본) + standalone 출력
 - 번들 크기 확인: `pnpm size` — Next 16이 빌드 출력의 Size/First Load JS 컬럼을 제거해서(vercel/next.js#83815) 자체 스크립트로 대체
 
+## 폰트
+- SUIT(라틴·숫자) `next/font/local` 서브셋 24KB + Pretendard(한글) dynamic subset self-host — 상세·라이선스는 [design.md](design.md)
+- `next/font`는 unicode-range 분할을 지원하지 않아 Pretendard는 `layout.tsx`에서 `<link>` 수동 연결 (`@next/next/no-css-tags` disable, 사유 주석)
+
 ## Tailwind CSS v4 주의사항
 - `@import "tailwindcss"` 선언은 `app/globals.css` 에서만
 - `packages/config/tailwind/index.css` 는 `@theme inline` + CSS variables만 정의

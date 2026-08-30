@@ -6,8 +6,12 @@
 ```
 src/
 ├── app/
-│   ├── layout.tsx              → 루트 레이아웃
-│   ├── page.tsx                → HomePage (대문 — hoon 소개)
+│   ├── layout.tsx              → 루트 레이아웃 (SUIT 폰트 변수, Pretendard 링크, SiteNavigator + SiteFooter 셸)
+│   ├── page.tsx                → HomePage (대문 — HomeHero·HomeIntro·HomeContact 조립)
+│   ├── icon.svg                → 파비콘 (Next 규약 파일, K 마크)
+│   ├── _components/            → 루트 라우트 전용 — SiteNavigator(공통 상단 바, 활성 표시)·SiteFooter·BrandMark(인라인 K 마크)
+│   │                             HomeHero(표지)·HomeIntro(노랑 섹션 + 페이지 진입 카드)·HomeContact
+│   ├── _fonts/                 → SUIT 라틴 서브셋 woff2 + next/font/local 정의 + LICENSE.md
 │   ├── chat/                   → 채팅 페이지
 │   │   ├── page.tsx            → ChatPage (서버, 얇은 진입점)
 │   │   └── _components/        → ChatClient(클라이언트 경계 루트), ChatComposer, ChatMessages
@@ -18,8 +22,8 @@ src/
 │   │   ├── _components/        → TimelineClient(경계 루트, 파싱 상태) → TimelineReport(뷰포트 상태 소유·조립)
 │   │   │                         TimelineTracks(공유 시간축 컨테이너: 줌·팬·브러시·크로스헤어 오버레이) + Track 차트 4종
 │   │   │                         (Cpu·Memory·Density·Events), RangeStats(선택 구간 통계), NetworkWaterfall·LongTasks·Filmstrip
-│   │   └── _constants/         → chartColors (dataviz 검증 팔레트), chartLayout (트랙 공통 viewBox·여백·좌표 변환)
-│   ├── globals.css             → Tailwind 전역 스타일
+│   │   └── _constants/         → chartColors (dataviz 다크 검증 팔레트 + HIGHLIGHT), chartLayout (트랙 공통 viewBox·여백·좌표 변환)
+│   ├── globals.css             → Tailwind 전역 스타일 (폰트 스택, 격자선·노이즈 배경, --site-nav-h)
 │   ├── api/upload/presigned/   → S3 Presigned URL 발급 API (POST)
 │   └── api/images/             → 업로드된 이미지 목록 API (GET)
 ├── features/
@@ -29,6 +33,9 @@ src/
 │   │                             parse.worker(파싱 전용 워커), useTimelineRecording 훅,
 │   │                             viewport(줌·팬·눈금·구간 통계 순수 함수) + useTimelineViewport 훅(뷰·선택·호버 상태)
 │   └── upload/                 → S3 업로드 도메인 — useUpload 훅 (Presigned 발급 → PUT → 목록 갱신)
+public/
+├── brand/                      → 3D K 히어로 이미지 (k-3d.webp 사용, k-3d.png 원본 보관) — CDN이 아닌 앱 번들 (design.md)
+└── fonts/pretendard/           → Pretendard dynamic subset self-host (unicode-range 92분할 CSS + woff2)
 e2e/                            → Playwright e2e 테스트
 scripts/                        → first-load-size.mjs (라우트별 첫 로드 크기 측정, Next 16에서 제거된 빌드 출력 크기 컬럼 대체)
 ```
@@ -54,7 +61,8 @@ scripts/                        → first-load-size.mjs (라우트별 첫 로드
 ## 스타일링
 - `src/app/globals.css`에서만 `@import "tailwindcss"` 선언
 - `@source "../../../../packages/ui/src"` — @hoon/ui 컴포넌트 스캔 (스타일시트 기준 상대경로)
-- `@import "@hoon/config/tailwind"` — CSS 변수
+- `@import "@hoon/config/tailwind"` — CSS 변수 (다크 기본 + `data-theme="yellow|light"` 섹션 스코프)
+- **디자인 시스템·브랜드 자산·차트 팔레트**: [.claude/docs/design.md](.claude/docs/design.md) — 색은 토큰으로만, 브랜드 노랑은 강조 전용
 
 ## 개발 서버
 ```bash
@@ -78,3 +86,4 @@ pnpm test:watch # Vitest watch 모드
 |------|------|
 | [.claude/docs/stack.md](.claude/docs/stack.md) | 기술 스택, ESLint/Tailwind 주의사항 |
 | [.claude/docs/infra.md](.claude/docs/infra.md) | AWS 리소스, EC2 구성, 배포 흐름 |
+| [.claude/docs/design.md](.claude/docs/design.md) | kombiniert 디자인 시스템 — 토큰·폰트·브랜드 자산·레이아웃 어휘·차트 팔레트 |

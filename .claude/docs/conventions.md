@@ -101,7 +101,9 @@
 
 ## 스타일링
 - `cn()` 유틸로 클래스 병합 (`@hoon/utils`)
-- CSS 변수: `packages/config/tailwind/index.css` 에서 관리
+- CSS 변수: `packages/config/tailwind/index.css` 에서 관리 — 다크 기본, `data-theme="yellow|light"`는 섹션 단위 스코프
+- **색은 토큰 클래스로만** (`bg-background`, `text-muted-foreground`, `text-brand` …) — hex 직접 사용 금지. 스코프 안에서 같은 클래스가 자동으로 뒤집히는 구조라 hex는 스코프를 깨뜨린다. 예외: SVG 차트 상수 파일, 장식용 gradient
+- 브랜드 노랑(`brand`)은 액센트 전용(활성·불릿·선택 구간). 차트 시리즈에는 dataviz 검증 팔레트만 (apps/mum-mu-frontend/.claude/docs/design.md)
 
 ## AWS 유틸 추가
 - `packages/aws/src/` 에 추가

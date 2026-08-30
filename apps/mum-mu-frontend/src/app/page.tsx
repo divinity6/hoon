@@ -1,10 +1,13 @@
+import { HomeContact } from "./_components/HomeContact";
+import { HomeHero } from "./_components/HomeHero";
+import { HomeIntro } from "./_components/HomeIntro";
+
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold">hoon</h1>
-        <p className="mt-4 text-muted-foreground">Frontend Developer</p>
-      </div>
+    <main>
+      <HomeHero />
+      <HomeIntro />
+      <HomeContact />
     </main>
   );
 }

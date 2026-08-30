@@ -139,17 +139,17 @@ export function TimelineCpuChart({ samples, view, origin, hoverT }: TimelineCpuC
             cy={y(hovered.usage)}
             r={4}
             fill={SERIES_COLORS.blue}
-            stroke="#ffffff"
+            stroke={CHART_INK.surface}
             strokeWidth={2}
           />
           <g
             transform={`translate(${Math.min(x(hovered.t) + 10, TRACK_VIEW_W - 230)}, ${PAD.top + 4})`}
           >
-            <rect width={220} height={40} rx={6} fill="#ffffff" stroke={CHART_INK.grid} />
+            <rect width={220} height={40} rx={6} fill={CHART_INK.surface} stroke={CHART_INK.grid} />
             <text x={10} y={17} fontSize={11} fill={CHART_INK.muted}>
               {formatInstant(hovered.t - origin, view.end - view.start)}
             </text>
-            <text x={10} y={32} fontSize={12} fontWeight={600} fill="#0a0a0a">
+            <text x={10} y={32} fontSize={12} fontWeight={600} fill={CHART_INK.ink}>
               전체 {hovered.usage.toFixed(1)}% | 메인 {hovered.mainThread.toFixed(1)}% | 기타{" "}
               {hovered.otherThreads.toFixed(1)}%
             </text>

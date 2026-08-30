@@ -105,12 +105,12 @@ export function TimelineDensityChart({ events, view, origin, hoverT }: TimelineD
         <g
           transform={`translate(${Math.min(TRACK_PAD.left + hoverIndex * barW + 10, TRACK_VIEW_W - 200)}, ${PAD.top})`}
         >
-          <rect width={190} height={40} rx={6} fill="#ffffff" stroke={CHART_INK.grid} />
+          <rect width={190} height={40} rx={6} fill={CHART_INK.surface} stroke={CHART_INK.grid} />
           <text x={10} y={17} fontSize={11} fill={CHART_INK.muted}>
             {formatAxisTime(hovered.t - origin, bucketSpan)} ±
             {formatAxisTime(bucketSpan / 2, bucketSpan)}
           </text>
-          <text x={10} y={32} fontSize={12} fontWeight={600} fill="#0a0a0a">
+          <text x={10} y={32} fontSize={12} fontWeight={600} fill={CHART_INK.ink}>
             스크립트 {hovered.script} | 레이아웃 {hovered.layout}
           </text>
         </g>

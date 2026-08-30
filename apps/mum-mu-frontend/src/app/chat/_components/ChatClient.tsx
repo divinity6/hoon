@@ -14,11 +14,7 @@ export function ChatClient() {
   const hasMessages = messages.length > 0;
 
   return (
-    <div className="flex h-dvh flex-col">
-      <header className="px-6 py-4">
-        <span className="text-lg font-semibold tracking-tight">mum-mu</span>
-      </header>
-
+    <div className="flex h-[calc(100dvh-var(--site-nav-h))] flex-col">
       {hasMessages ? (
         <main className="flex min-h-0 flex-1 flex-col">
           <ChatMessages messages={messages} />

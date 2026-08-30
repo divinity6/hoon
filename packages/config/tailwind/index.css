@@ -1,4 +1,12 @@
-/* Shared CSS variables — @import "tailwindcss" is declared in apps/web/globals.css only */
+/* Shared CSS variables — @import "tailwindcss" is declared in apps/mum-mu-frontend/src/app/globals.css only */
+
+/*
+ * 브랜드 팔레트 (kombiniert, 2025 포트폴리오 PDF 기준) — 다크가 기본 테마.
+ * - 기본(:root)        : 검정 배경 + 노랑 액센트 (표지·프로젝트 페이지)
+ * - [data-theme=yellow]: 노랑 풀배경 + 검정 잉크 (소개 섹션)
+ * - [data-theme=light] : 연회색 배경 (background 페이지) — 섹션 단위 스코프용
+ * 색은 반드시 토큰으로만 참조한다. 스코프 안에서는 같은 클래스(bg-background 등)가 자동으로 뒤집힌다.
+ */
 
 @theme inline {
   --color-background: var(--background);
@@ -11,47 +19,75 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #0a0a0a;
-  --primary: #171717;
-  --primary-foreground: #fafafa;
-  --secondary: #f5f5f5;
-  --secondary-foreground: #171717;
-  --muted: #f5f5f5;
-  --muted-foreground: #737373;
-  --accent: #f5f5f5;
-  --accent-foreground: #171717;
-  --destructive: #ef4444;
-  --destructive-foreground: #fafafa;
-  --border: #e5e5e5;
-  --input: #e5e5e5;
-  --ring: #171717;
+  color-scheme: dark;
+  --brand: #fff780;
+  --brand-foreground: #1e1e1e;
+
+  --background: #111111;
+  --foreground: #f5f5f5;
+  --primary: #fff780;
+  --primary-foreground: #1e1e1e;
+  --secondary: #1e1e1e;
+  --secondary-foreground: #f5f5f5;
+  --muted: #1e1e1e;
+  --muted-foreground: #9a9a94;
+  --accent: #fff780;
+  --accent-foreground: #1e1e1e;
+  --destructive: #ff6b6b;
+  --destructive-foreground: #111111;
+  --border: #2c2c2a;
+  --input: #2c2c2a;
+  --ring: #fff780;
   --radius: 0.5rem;
 }
 
-.dark {
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #171717;
-  --secondary: #262626;
-  --secondary-foreground: #fafafa;
-  --muted: #262626;
-  --muted-foreground: #a3a3a3;
-  --accent: #262626;
-  --accent-foreground: #fafafa;
-  --destructive: #7f1d1d;
-  --destructive-foreground: #fafafa;
-  --border: #262626;
-  --input: #262626;
-  --ring: #d4d4d4;
+[data-theme="yellow"] {
+  color-scheme: light;
+  --background: #fff780;
+  --foreground: #1e1e1e;
+  --primary: #1e1e1e;
+  --primary-foreground: #fff780;
+  --secondary: #f3ea6c;
+  --secondary-foreground: #1e1e1e;
+  --muted: #f3ea6c;
+  --muted-foreground: #5c5a2e;
+  --accent: #1e1e1e;
+  --accent-foreground: #fff780;
+  --destructive: #b91c1c;
+  --destructive-foreground: #fff780;
+  --border: #cfc65a;
+  --input: #cfc65a;
+  --ring: #1e1e1e;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #ededed;
+  --foreground: #1e1e1e;
+  --primary: #1e1e1e;
+  --primary-foreground: #fff780;
+  --secondary: #e0e0e0;
+  --secondary-foreground: #1e1e1e;
+  --muted: #e0e0e0;
+  --muted-foreground: #6b6b66;
+  --accent: #1e1e1e;
+  --accent-foreground: #fff780;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #cfcfcb;
+  --input: #cfcfcb;
+  --ring: #1e1e1e;
 }

@@ -8,7 +8,7 @@ import {
   type TimeRange,
   type TimelineEvent,
 } from "@/features/timeline";
-import { CHART_INK, SERIES_COLORS } from "../_constants/chartColors";
+import { CHART_INK, HIGHLIGHT, SERIES_COLORS } from "../_constants/chartColors";
 import { TRACK_PAD, TRACK_PLOT_W, TRACK_VIEW_W, timeToX } from "../_constants/chartLayout";
 
 interface TimelineEventsChartProps {
@@ -130,7 +130,7 @@ export function TimelineEventsChart({ events, view, origin }: TimelineEventsChar
                 height={MARK_H}
                 rx={1}
                 fill={event.source === "layout" ? SERIES_COLORS.orange : SERIES_COLORS.blue}
-                stroke={isSelected ? "#0a0a0a" : "none"}
+                stroke={isSelected ? HIGHLIGHT : "none"}
                 strokeWidth={isSelected ? 1.5 : 0}
                 opacity={isSelected ? 1 : 0.75}
                 className="cursor-pointer"

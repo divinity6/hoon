@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatAxisTime, niceTicks, type TimeRange } from "@/features/timeline";
-import { CHART_INK, SERIES_COLORS } from "../_constants/chartColors";
+import { CHART_INK, HIGHLIGHT, SERIES_COLORS } from "../_constants/chartColors";
 import {
   PLOT_FRACTION,
   TRACK_PAD,
@@ -260,16 +260,16 @@ export function TimelineTracks({
                   timeToPercent(Math.max(selection.start, view.start), view),
                 0,
               )}%`,
-              backgroundColor: `${SERIES_COLORS.blue}1f`,
-              borderLeft: `1px solid ${SERIES_COLORS.blue}`,
-              borderRight: `1px solid ${SERIES_COLORS.blue}`,
+              backgroundColor: `${HIGHLIGHT}1f`,
+              borderLeft: `1px solid ${HIGHLIGHT}`,
+              borderRight: `1px solid ${HIGHLIGHT}`,
             }}
           />
         ) : null}
         {hoverT !== null && hoverT >= view.start && hoverT <= view.end ? (
           <div
             className="pointer-events-none absolute inset-y-0 w-px border-l border-dashed"
-            style={{ left: `${timeToPercent(hoverT, view)}%`, borderColor: "#0a0a0a" }}
+            style={{ left: `${timeToPercent(hoverT, view)}%`, borderColor: HIGHLIGHT }}
           />
         ) : null}
       </div>

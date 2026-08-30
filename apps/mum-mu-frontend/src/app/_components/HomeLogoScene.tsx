@@ -29,15 +29,13 @@ const BRAND_YELLOW = 0xfff780;
 
 /** SVG 패스 문자열 → 세 겹 두께로 돌출한 M 마크 지오메트리 (원점 중심, 뷰포트 단위 1 = SVG 1) */
 const buildMarkGeometry = () => {
-  const shapePath = new ShapePath();
-  // SVGLoader의 파서는 <path d> 문자열을 ShapePath에 채워 넣는다 — 내부 API가 아닌 공개 정적 메서드
-  const shapes = SVGLoader.createShapes(parsePath(shapePath, BRAND_MARK_PATH_3D));
+  const shapes = parsePath(BRAND_MARK_PATH_3D).toShapes();
   const geometry = new ExtrudeGeometry(shapes, {
     depth: 14,
     bevelEnabled: true,
-    // 베개처럼 부푼 앞면 = 넓은 베벨. 폭은 3D 패스의 홈 반지름(6.5)보다 작게 (홈이 홈통으로 늘어지는 것 방지)
+    // 베개처럼 부푼 앞면 = 넓은 베벨. 폭은 3D 패스의 오목 반지름(10)보다 확실히 작게 — brandMark.ts 주석 참고
     bevelThickness: 8,
-    bevelSize: 5.5,
+    bevelSize: 4.5,
     bevelOffset: 0,
     bevelSegments: 14,
     curveSegments: 24,
@@ -53,14 +51,11 @@ const buildMarkGeometry = () => {
  * three의 SVGLoader는 문서 전체를 파싱하는 API만 공개하므로, 최소 SVG 문서로 감싸 path 하나만 뽑는다.
  * 단일 패스 상수라 런타임 비용은 무시할 수준.
  */
-const parsePath = (target: ShapePath, d: string): ShapePath => {
+const parsePath = (d: string): ShapePath => {
   const loader = new SVGLoader();
   const parsed = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`);
   const [first] = parsed.paths;
-  if (!first) {
-    return target;
-  }
-  return first;
+  return first ?? new ShapePath();
 };
 
 /**

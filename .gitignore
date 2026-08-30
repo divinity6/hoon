@@ -42,6 +42,6 @@ pnpm-debug.log*
 .idea
 .vscode
 
-# 대용량 원본 (GitHub 100MB 한도·clone 비대화 방지 — design/README.md, samples/README.md)
-design/portfolio-2025/portfolio_ref.pdf
+# 대용량 원본 (GitHub 100MB 한도·clone 비대화 방지 — design-assets/README.md, samples/README.md)
+design-assets/portfolio-2025/portfolio_ref.pdf
 samples/timeline-recordings/*.json

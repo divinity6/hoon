@@ -14,5 +14,5 @@ dist
 *.tsbuildinfo
 playwright-report
 test-results
-design
+design-assets
 samples

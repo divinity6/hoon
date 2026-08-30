@@ -1,10 +1,10 @@
-# design/ — 디자인 원본
+# design-assets/ — 디자인 원본
 
 코드가 아닌 **디자인 참고 자료** 보관소. 앱 빌드·Docker 컨텍스트에서 제외된다 (`.dockerignore`), `apps/` 밖이라 turbo prune 대상도 아니다.
 테스트용 실데이터는 [samples/](../samples/README.md)에 따로 둔다.
 
 ```
-design/
+design-assets/
 ├── portfolio-2025/              → 2025 포트폴리오 PDF (Illustrator, 26쪽) — 사이트 디자인 시스템의 출처
 │   ├── portfolio_ref.pdf        → 원본 77MB (git 제외 — 아래 "대용량 파일")
 │   ├── pages/p-01..26.jpg       → 페이지 렌더(60dpi, 열람용) — PDF 없이도 분위기·레이아웃 확인 가능

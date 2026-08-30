@@ -47,14 +47,6 @@ export function HomeIntro() {
             <br className="hidden sm:block" />
             설계하여 <strong className="font-bold">개발 생산성을 높입니다.</strong>
           </p>
-
-          <div className="mt-12 text-xs">
-            <p className="font-semibold">*kombiniert</p>
-            <p className="mt-1 leading-relaxed text-muted-foreground">
-              독일어 &lsquo;kombinieren&rsquo;의 과거 분사 형태 &lsquo;kombiniert&rsquo;은
-              [결합하다], [연관시키다], [결론을 도출하다]의 뜻을 가지고 있습니다.
-            </p>
-          </div>
         </div>
 
         <ul className="grid grid-cols-2 gap-3">
@@ -81,7 +73,7 @@ export function HomeIntro() {
           ))}
           <li className="relative flex aspect-square flex-col justify-between rounded-2xl border border-border p-4">
             <BrandMark className="h-8 w-auto" />
-            <span className="text-lg font-semibold">&lt;kombiniert&gt;</span>
+            <span className="text-lg font-semibold">&lt;mum-mu&gt;</span>
             <span
               aria-hidden="true"
               className="absolute bottom-4 right-4 h-8 w-8 rounded-full bg-[radial-gradient(circle_at_35%_30%,#6b6b6b_0%,#1e1e1e_60%)]"

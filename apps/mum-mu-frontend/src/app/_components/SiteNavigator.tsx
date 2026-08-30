@@ -29,7 +29,7 @@ export function SiteNavigator() {
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-6 px-[5%]">
         <Link href="/" className="flex items-center gap-2.5 text-sm font-semibold tracking-tight">
           <BrandMark className="h-3.5 w-auto text-brand" />
-          kombiniert
+          mum-mu
         </Link>
 
         <span className="hidden text-xs text-muted-foreground md:inline">

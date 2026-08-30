@@ -1,19 +1,20 @@
 import type { SVGProps } from "react";
+import { BRAND_MARK_PATH, BRAND_MARK_VIEWBOX } from "../_constants/brandMark";
 
 /**
- * kombiniert "K" 마크 — 포트폴리오 PDF의 벡터 패스를 그대로 인라인.
+ * mum-mu "M" 마크 인라인 SVG.
  * currentColor로 칠하므로 부모의 text 색을 따른다 (파일 요청 없음).
  */
 export function BrandMark({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
-      viewBox="0 0 155.6 114.03"
+      viewBox={`0 0 ${BRAND_MARK_VIEWBOX.width} ${BRAND_MARK_VIEWBOX.height}`}
       fill="currentColor"
       aria-hidden="true"
       className={className}
       {...props}
     >
-      <path d="M 149.50 0.00 L 86.52 0.00 C 85.50 0.00 84.54 0.46 83.89 1.25 L 80.42 5.53 C 78.40 8.01 74.39 6.59 74.39 3.39 C 74.39 1.52 72.87 0.00 71.00 0.00 L 6.16 0.00 C 2.76 0.00 0.00 2.76 0.00 6.16 L 0.00 107.86 C 0.00 111.27 2.76 114.03 6.16 114.03 L 71.00 114.03 C 72.87 114.03 74.39 112.51 74.39 110.63 C 74.39 107.44 78.40 106.02 80.42 108.50 L 83.89 112.77 C 84.54 113.57 85.50 114.03 86.52 114.03 L 149.50 114.03 C 153.43 114.03 155.60 109.47 153.12 106.42 L 114.75 59.15 C 113.73 57.91 113.73 56.12 114.75 54.88 L 153.12 7.61 C 155.60 4.56 153.43 0.00 149.50 0.00 Z" />
+      <path d={BRAND_MARK_PATH} />
     </svg>
   );
 }

@@ -1,7 +1,7 @@
-# mum-mu-frontend 디자인 시스템 (kombiniert)
+# mum-mu-frontend 디자인 시스템 (mum-mu)
 
 2025 포트폴리오 PDF(`~/Downloads/portfolio/portfolio_ref.pdf`, Illustrator 제작 26쪽)의 분위기·로고를 웹으로 옮긴 것 (2026-08-30).
-브랜드명 **kombiniert** — 독일어 kombinieren의 과거분사(결합하다·연관시키다·결론을 도출하다).
+브랜드명 **mum-mu** — 도메인(mum-mu.com)과 1:1. PDF의 콘셉트 단어 kombiniert는 웹에서 쓰지 않는다 (도메인 ≠ 화면 이름이면 사용자가 혼란, 2026-08-30 결정). 연도 표기("2026 Portfolio")도 매년 갈아야 하는 부채라 뺐다.
 
 ## 원칙
 - **색은 토큰으로만** — 컴포넌트에서 hex 직접 사용 금지. 테마 스코프(`data-theme`) 안에서 같은 클래스가 자동으로 뒤집히는 구조라 hex를 쓰면 스코프가 깨진다. 예외: SVG 차트 상수(`_constants/chartColors.ts`)와 장식용 radial-gradient 구슬
@@ -35,10 +35,10 @@
 ## 브랜드 자산
 | 자산 | 위치 | 형식 | 비고 |
 |------|------|------|------|
-| K 마크 (평면) | `src/app/_components/BrandMark.tsx` | 인라인 SVG 패스 | PDF 벡터 원본 그대로, `currentColor` |
-| 파비콘 | `src/app/icon.svg` | SVG (Next 규약 파일) | 다크 라운드 사각 + 노랑 K |
-| 3D K (히어로) | `public/brand/k-3d.webp` (250KB) · `k-3d.png` (1.3MB, 원본 보관) | 래스터 1600×1184 | PDF에 3D 렌더 이미지로만 존재 — SVG 불가. RGB+알파 마스크를 합성해 투명 배경 복원, `next/image priority` |
-| 원본 추출물 | `~/Downloads/portfolio/export/` | svg·png | PDF에서 뽑은 원본 (리포 밖) |
+| M 마크 (평면) | `src/app/_constants/brandMark.ts` → `_components/BrandMark.tsx` | 인라인 SVG 패스 | PDF K 마크와 같은 조형 문법(둥근 블록 + 삼각 컷 1개 + 반원 홈 2개)으로 새로 그림. 골 깊이 54·입구 30~126·하단 1/4·3/4 홈 r 3.4 (변형 3+4+4안 비교 후 확정), `currentColor` |
+| 파비콘 | `src/app/icon.svg` | SVG (Next 규약 파일) | 다크 라운드 사각 + 노랑 M |
+| 3D M (히어로) | `_components/HomeLogoScene.tsx` (Three.js) + 폴백 `public/brand/m-3d.webp` (10KB, 1040×770) | 실시간 3D + 래스터 폴백 | `BRAND_MARK_PATH_3D`(홈 r 6.5 — 베벨이 홈을 삼키지 않도록 PDF 3D K처럼 2배)를 `ExtrudeGeometry`(depth 14, bevel 8/5.5)로 돌출. 폴백은 씬을 헤드리스로 찍은 것 — 같은 host 비율이라 크로스페이드 시 위치가 맞음 |
+| 원본 추출물 | `~/Downloads/portfolio/export/` | svg·png | PDF에서 뽑은 K 원본, M 마크 비교안(compare*.png), 3D 캡처 (리포 밖) |
 
 - 자산은 CDN(`cdn.mum-mu.com`)이 아닌 **앱 번들**에 둔다 — `mum-mu.com`이 이미 CloudFront 뒤라 인스턴스가 반복 서빙하지 않고, 브랜드 자산은 코드와 배포 단위가 묶여야 신구 혼재가 없다. `cdn.mum-mu.com`은 사용자 업로드·가변 크기 이미지용
 - `public/brand/*`는 파일명에 해시가 없어 교체 시 CloudFront 무효화 필요 (배포 파이프라인이 자동 수행). 내용이 바뀌면 파일명에 버전을 붙이는 쪽이 안전
@@ -46,11 +46,11 @@
 ## 레이아웃 어휘 (PDF → 웹)
 | PDF | 웹 |
 |-----|-----|
-| 상단 메타 바 `Portfolio | (front-end developer) | (kombiniert) | 2025` + 프로젝트 페이지 `● navigator Main Introduction 001 …` | `SiteNavigator` — 좌: K 마크+kombiniert, 중: `<front-end developer>`, 우: `● navigator` + Main·(001) Chat·(002) Timeline. 활성 = `bg-secondary text-brand` + `aria-current` |
-| 좌하단 `+`, 우하단 `→ →` | `SiteFooter` — `+` / `kombiniert | Jeon sehoon | 2026` / `→`(GitHub) |
+| 상단 메타 바 `Portfolio | (front-end developer) | (kombiniert) | 2025` + 프로젝트 페이지 `● navigator Main Introduction 001 …` | `SiteNavigator` — 좌: M 마크+mum-mu, 중: `<front-end developer>`, 우: `● navigator` + Main·(001) Chat·(002) Timeline. 활성 = `bg-secondary text-brand` + `aria-current` |
+| 좌하단 `+`, 우하단 `→ →` | `SiteFooter` — `+` / `mum-mu | Jeon sehoon` / `→`(GitHub) |
 | 가이드 격자선(양끝 5% + 4분할 컬럼), 노이즈 그레인 | `body::before` linear-gradient 격자(`--grid-line`), `body::after` SVG feTurbulence 데이터 URI(opacity .05) — 이미지 요청 0건 |
-| 표지 (2025 Portfolio / kombiniert / ● front-end developer_Jeon sehoon / 스택 알약 태그 / 3D K) | `HomeHero` |
-| 2쪽 노랑 풀배경 + 카드 4개(`<experience>` 등) | `HomeIntro` (`data-theme="yellow"`) — 카드는 chat·timeline·github 진입점 + `<kombiniert>` 마크 카드 |
+| 표지 (2025 Portfolio / kombiniert / ● front-end developer_Jeon sehoon / 스택 알약 태그 / 3D K) | `HomeHero` — "Portfolio" / `mum-mu` / 스택 태그 / `HomeLogo`(3D) |
+| 2쪽 노랑 풀배경 + 카드 4개(`<experience>` 등) | `HomeIntro` (`data-theme="yellow"`) — 카드는 chat·timeline·github 진입점 + `<mum-mu>` 마크 카드. PDF의 `*kombiniert` 각주는 삭제 |
 | 26쪽 연락처 | `HomeContact` — E-mail·GitHub만 (전화번호는 공개 웹에 싣지 않음) |
 | `〈front-end developer〉` 꺾쇠 라벨, `(001)` 괄호 넘버링 | 그대로 사용 |
 | `acheivement` (PDF 오타) | 웹에서는 `achievement` |
@@ -71,5 +71,11 @@ dataviz 검증기(`validate_palette.js --mode dark --surface #111111`) 통과 �
 | ink.surface / ink.ink | `#1e1e1e` / `#f5f5f5` | 툴팁 배경·마커 링 / 툴팁 텍스트 |
 
 ## 보류 항목
-- **Three.js 3D 히어로** — 벡터 K 패스를 `ExtrudeGeometry`로 돌출시켜 마우스 반응 조명·회전. 비용: 라이브러리 ~150KB gzip + WebGL 초기화가 대문 첫 로드에 직접 얹힘, WebGL 폴백(현재 PNG) 필요. 도입 시 `pnpm size`로 전후 비교 (roadmap 참고)
 - 라이트 테마 토글 — 토큰 스코프(`data-theme="light"`)는 준비돼 있으나 토글 UI·persist는 미구현
+
+## 3D 히어로 (`HomeLogo` + `HomeLogoScene`)
+- `HomeLogo`(client): `next/dynamic({ ssr:false })`로 씬을 분리 로드 — three.js 청크 **149KB gzip**은 대문 첫 로드(`/` 153.0KB, 도입 전 151.5KB)에 포함되지 않음. 폴백 `<Image priority>`를 먼저 그리고, 이미지 `onLoad` 후 씬을 페이드인(빈 자리 방지). WebGL 컨텍스트 없음·렌더러 초기화 실패 시 이미지 유지
+- `HomeLogoScene`: 환경맵·톤매핑 없이 조명만으로 PDF K 렌더의 3단(흰 하이라이트 / 노랑 중간 / 올리브 그림자) 재현 — DirectionalLight key + PointLight hotspot + rim + HemisphereLight(하늘 노랑/바닥 올리브) + AmbientLight(올리브). RoomEnvironment+ACES 조합은 노랑이 크림색으로 탈색돼 폐기
+- 상호작용: 포인터 위치 → 기울기 목표(±0.35/±0.25rad), 프레임마다 lerp. 화면 밖(IntersectionObserver)·탭 비활성·`prefers-reduced-motion`에서는 루프 정지(정지 시 1프레임만 렌더). DPR 상한 2, `powerPreference: low-power`
+- `preserveDrawingBuffer: true`는 폴백 이미지 재생성(헤드리스 `canvas.toDataURL`)을 위한 것 — 소형 캔버스 1개라 비용 무시
+- 폴백 재생성: `pnpm build && pnpm start` → Playwright(`--use-angle=swiftshader`, `reducedMotion: "reduce"`)로 `[data-testid="home-logo-scene"] canvas`를 `toDataURL` → sharp webp. `public/` 파일을 서버 실행 중에 추가하면 `next start`가 404를 내므로(공개 파일 목록을 기동 시 캐시) 서버 재시작 필요

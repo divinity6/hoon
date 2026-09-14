@@ -34,9 +34,9 @@ export const EXPERIENCES: Experience[] = [
       {
         title: "e-pic 대회 사진 조회/다운로드 서비스 신규 구축",
         period: "2026.05 – 2026.08",
-        stack: ["Next.js 14 App Router", "Turborepo", "Rust/WASM", "TanStack Query"],
+        stack: ["Next.js 14 App Router", "Turborepo", "TanStack Query"],
         summary:
-          "프론트 전체를 맡아 서비스/어드민/공용 패키지 모노레포를 구축하고 목 서버로 백엔드와 병렬 개발했습니다. 모바일 Safari 사진 탭 크래시의 원인이 파일 용량이 아니라 디코드 메모리(장당 97MB)와 WebP 디코드 피크임을 콘솔에 이미지를 직접 주입해 실측했고, 서버 이미지는 화질을 줄일 수 없어 Rust/WASM + Web Worker 풀로 화면 자리별 리사이즈를 클라이언트가 감당하는 파이프라인을 직접 구축했습니다. 2026.08.01 첫 대회 오픈.",
+          "프론트 전체를 맡아 서비스/어드민/공용 패키지 모노레포를 구축하고 목 서버로 백엔드와 병렬 개발했습니다. 모바일 Safari 사진 탭 크래시의 원인이 파일 용량이 아니라 디코드 메모리(장당 97MB)와 webp 디코드 피크임을 콘솔에 이미지를 직접 주입해 실측했고, 서버 이미지는 화질을 줄일 수 없어 Web Worker 풀로 화면 자리별 리사이즈를 클라이언트가 감당하는 파이프라인을 직접 구축했습니다. 2026.08.01 첫 대회 오픈.",
         results: [
           "크래시 임계 7장 → 99장 이상 참가자 페이지 정상 (실기기)",
           "같은 사진 디코드 3회 → 1회, JS 힙 45MB → 27MB",
@@ -46,9 +46,9 @@ export const EXPERIENCES: Experience[] = [
       {
         title: "러너블 서비스 / 어드민 운영",
         period: "2025.06 – 2026.08",
-        stack: ["Next.js 14 App Router", "TanStack Query", "zustand", "React 18", "pm2 cluster"],
+        stack: ["Next.js 14 App Router", "TanStack Query", "zustand", "React 18"],
         summary:
-          "대회 접수 스파이크에 대비해 캐시 경계를 설계했습니다. 공용 데이터는 fetch 캐시 + on-demand 무효화, 개인화 페이지는 별도 라우트 그룹으로 분리하고, 첫 래플 부하테스트(8코어 16GB 5대)에서 동시 9,000명에 Next 렌더링 병목을 확인한 뒤 배포했습니다. pm2 cluster 프로세스별 캐시 불일치는 대안 5개를 비교해 재배포로 대응하고 Redis 중앙 캐시는 후순위로 남겼습니다.",
+          "대회 접수 스파이크 대비 캐시 경계 설계: 공용 데이터는 fetch 캐시 + revalidateTag로 필요할 때 갱신, 개인화 페이지는 라우트 그룹으로 분리. 첫 래플 부하테스트(8코어 16GB 5대)에서 동시 9,000명에 Next 렌더링 병목을 확인한 뒤 배포했습니다. pm2 cluster 프로세스별 캐시 불일치는 대안 5개를 비교해 재배포로 대응하고 Redis 중앙 캐시는 후순위로 남겼습니다.",
         results: [
           "페이지 전환마다 발생하던 사용자 정보 API 호출을 5분당 1회로",
           "매거진 글 등록마다 프론트 배포하던 구조를 운영팀이 직접 게시하는 구조로 (API + ISR)",

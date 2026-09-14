@@ -32,12 +32,12 @@ export function HomeIntro() {
       <div className="mx-auto grid max-w-7xl gap-12 px-[5%] py-20 md:grid-cols-[1.1fr_1fr] md:items-center">
         <div>
           <p className="break-keep text-2xl font-light leading-snug sm:text-3xl">
-            화면을 구성하는 일만큼, <br className="hidden sm:block" />
+            서비스를 구축하는 일만큼, <br className="hidden sm:block" />
             <strong className="font-bold">팀 전체에 도움이 되는 구조</strong>를 만드는 일을
             좋아합니다.
           </p>
           <p className="mt-8 max-w-xl break-keep text-base leading-relaxed text-foreground/80 sm:text-lg">
-            1인 프론트로 서비스를 운영하며{" "}
+            서비스를 운영하며{" "}
             <strong className="font-semibold text-foreground">접수 스파이크 캐시 설계</strong>와{" "}
             <strong className="font-semibold text-foreground">사진 서비스 신규 오픈</strong> 경험이
             있습니다. 모바일 Safari 크래시 같은 문제는{" "}

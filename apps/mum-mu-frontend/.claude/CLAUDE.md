@@ -14,9 +14,6 @@ src/
 │   │                             HomeIntro(노랑 섹션 + 페이지 진입 카드)·HomeContact
 │   ├── _constants/             → brandMark (M 마크 SVG 패스 — BrandMark·HomeLogoScene·icon.svg 공유, 3D용 홈 확대 패스)
 │   ├── _fonts/                 → SUIT 라틴 서브셋 woff2 + next/font/local 정의 + LICENSE.md
-│   ├── chat/                   → 채팅 페이지
-│   │   ├── page.tsx            → ChatPage (서버, 얇은 진입점)
-│   │   └── _components/        → ChatClient(클라이언트 경계 루트), ChatComposer, ChatMessages
 │   ├── sample/                 → 샘플 페이지 (배포 확인용)
 │   ├── sample/upload/          → S3 이미지 업로드 샘플 (page + _components/UploadClient)
 │   ├── perf/timeline/          → Safari 타임라인 성능 분석 도구
@@ -29,8 +26,6 @@ src/
 │   ├── api/upload/presigned/   → S3 Presigned URL 발급 API (POST)
 │   └── api/images/             → 업로드된 이미지 목록 API (GET)
 ├── features/
-│   ├── chat/                   → 채팅 도메인 공유 자산 (화면 조립은 app/chat/_components가 소유)
-│   │   └── useChat.ts          → 채팅 상태 훅 — 현재 mock 응답, mum-mu-backend 연결 시 교체
 │   ├── timeline/               → 타임라인 분석 도메인 — parseRecording(방어적 파싱·집계),
 │   │                             parse.worker(파싱 전용 워커), useTimelineRecording 훅,
 │   │                             viewport(줌·팬·눈금·구간 통계 순수 함수) + useTimelineViewport 훅(뷰·선택·호버 상태)

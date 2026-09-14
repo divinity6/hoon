@@ -65,5 +65,4 @@ sudo systemctl enable nginx && sudo systemctl start nginx
 - ECS Fargate 마이그레이션 (오토스케일링, ALB 도입)
 - CloudWatch 모니터링 연동
 - 부하테스트 + 오토스케일링 시각화 기능 추가
-- Node.js 백엔드 서버 추가 (`apps/mum-mu-backend`, `backend.mum-mu.com`)
-- Claude AI 챗봇 (포트폴리오 페이지에 연동)
+- Node.js 백엔드 서버 추가 (`apps/mum-mu-backend`, `backend.mum-mu.com`) — 근거는 게시판·부하테스트 (AI 챗봇은 2026-09-05 폐지, roadmap 폐지 항목)

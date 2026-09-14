@@ -13,8 +13,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Main" },
-  { href: "/chat", label: "Chat", index: "001" },
-  { href: "/perf/timeline", label: "Timeline", index: "002" },
+  { href: "/perf/timeline", label: "Timeline", index: "001" },
 ];
 
 /**

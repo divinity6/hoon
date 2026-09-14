@@ -11,12 +11,6 @@ interface IntroCard {
 
 const CARDS: IntroCard[] = [
   {
-    label: "chat",
-    title: "AI 챗봇",
-    description: "프로젝트·기술 스택을 대화로 묻는 화면 (백엔드 연결 예정)",
-    href: "/chat",
-  },
-  {
     label: "timeline",
     title: "Safari 타임라인 분석",
     description: "100MB급 성능 기록을 서버 없이 브라우저에서 분석",

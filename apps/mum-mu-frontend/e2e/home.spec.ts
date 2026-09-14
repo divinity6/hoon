@@ -13,8 +13,6 @@ test("상단 navigator로 각 페이지에 이동할 수 있다", async ({ page 
   await nav.getByRole("link", { name: /Timeline/ }).click();
   await expect(page).toHaveURL(/\/perf\/timeline$/);
   await expect(nav.getByRole("link", { name: /Timeline/ })).toHaveAttribute("aria-current", "page");
-  await nav.getByRole("link", { name: /Chat/ }).click();
-  await expect(page).toHaveURL(/\/chat$/);
   await nav.getByRole("link", { name: "Main" }).click();
   await expect(page).toHaveURL(/\/$/);
 });

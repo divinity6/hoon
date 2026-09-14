@@ -46,17 +46,17 @@
 ## 레이아웃 어휘 (PDF → 웹)
 | PDF | 웹 |
 |-----|-----|
-| 상단 메타 바 `Portfolio | (front-end developer) | (kombiniert) | 2025` + 프로젝트 페이지 `● navigator Main Introduction 001 …` | `SiteNavigator` — 좌: M 마크+mum-mu, 중: `<front-end developer>`, 우: `● navigator` + Main·(001) Chat·(002) Timeline. 활성 = `bg-secondary text-brand` + `aria-current` |
+| 상단 메타 바 `Portfolio | (front-end developer) | (kombiniert) | 2025` + 프로젝트 페이지 `● navigator Main Introduction 001 …` | `SiteNavigator` — 좌: M 마크+mum-mu, 중: `<front-end developer>`, 우: `● navigator` + Main·(001) Timeline (프로젝트 페이지가 생기면 번호 재배열). 활성 = `bg-secondary text-brand` + `aria-current` |
 | 좌하단 `+`, 우하단 `→ →` | `SiteFooter` — `+` / `mum-mu | Jeon sehoon` / `→`(GitHub) |
 | 가이드 격자선(양끝 5% + 4분할 컬럼), 노이즈 그레인 | `body::before` linear-gradient 격자(`--grid-line`), `body::after` SVG feTurbulence 데이터 URI(opacity .05) — 이미지 요청 0건 |
 | 표지 (2025 Portfolio / kombiniert / ● front-end developer_Jeon sehoon / 스택 알약 태그 / 3D K) | `HomeHero` — "Portfolio" / `mum-mu` / 스택 태그 / `HomeLogo`(3D) |
-| 2쪽 노랑 풀배경 + 카드 4개(`<experience>` 등) | `HomeIntro` (`data-theme="yellow"`) — 카드는 chat·timeline·github 진입점 + `<mum-mu>` 마크 카드. PDF의 `*kombiniert` 각주는 삭제 |
+| 2쪽 노랑 풀배경 + 카드 4개(`<experience>` 등) | `HomeIntro` (`data-theme="yellow"`) — 카드는 timeline·github 진입점 + `<mum-mu>` 마크 카드 (chat 카드는 2026-09-05 챗봇 폐지로 삭제, 케이스 스터디 페이지가 생기면 카드 추가). PDF의 `*kombiniert` 각주는 삭제 |
 | 26쪽 연락처 | `HomeContact` — E-mail·GitHub만 (전화번호는 공개 웹에 싣지 않음) |
 | `〈front-end developer〉` 꺾쇠 라벨, `(001)` 괄호 넘버링 | 그대로 사용 |
 | `acheivement` (PDF 오타) | 웹에서는 `achievement` |
 
-- `--site-nav-h: 3.5rem` — 채팅처럼 뷰포트 높이를 꽉 채우는 화면은 `h-[calc(100dvh-var(--site-nav-h))]`
-- 노출 라우트: `/`, `/chat`, `/perf/timeline`. `/sample`·`/sample/upload`는 배포 확인용이라 네비에서 제외 (필요 시 `NAV_ITEMS`에 추가)
+- `--site-nav-h: 3.5rem` — 뷰포트 높이를 꽉 채우는 화면은 `h-[calc(100dvh-var(--site-nav-h))]`
+- 노출 라우트: `/`, `/perf/timeline`. `/sample`·`/sample/upload`는 배포 확인용이라 네비에서 제외 (필요 시 `NAV_ITEMS`에 추가)
 
 ## 차트 팔레트 (`app/perf/timeline/_constants/chartColors.ts`)
 dataviz 검증기(`validate_palette.js --mode dark --surface #111111`) 통과 값. 브랜드 노랑(`#fff780`)은 OKLCH L 0.96으로 다크 시리즈 명도 밴드(0.48~0.67) 밖 → 시리즈가 아닌 **강조(`HIGHLIGHT`)** 전용: 브러시 선택 구간·크로스헤어·선택된 이벤트 마크.
@@ -71,7 +71,7 @@ dataviz 검증기(`validate_palette.js --mode dark --surface #111111`) 통과 �
 | ink.surface / ink.ink | `#1e1e1e` / `#f5f5f5` | 툴팁 배경·마커 링 / 툴팁 텍스트 |
 
 ## 보류 항목
-- 라이트 테마 토글 — 토큰 스코프(`data-theme="light"`)는 준비돼 있으나 토글 UI·persist는 미구현
+- 라이트 테마 토글 — 로드맵에서 제외 (2026-09-05). 토큰 스코프(`data-theme="light"`)는 비용이 없어 유지하고 프로젝트 페이지의 라이트 섹션에 그대로 쓴다. 전역 토글 UI·persist가 필요해지면 다시 등록
 
 ## 3D 히어로 (`HomeLogo` + `HomeLogoScene`)
 - `HomeLogo`(client): `next/dynamic({ ssr:false })`로 씬을 분리 로드 — three.js 청크 **149KB gzip**은 대문 첫 로드(`/` 153.0KB, 도입 전 151.5KB)에 포함되지 않음. 폴백 `<Image priority>`를 먼저 그리고, 이미지 `onLoad` 후 씬을 페이드인(빈 자리 방지). WebGL 컨텍스트 없음·렌더러 초기화 실패 시 이미지 유지

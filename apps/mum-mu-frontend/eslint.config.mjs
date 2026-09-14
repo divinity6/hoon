@@ -21,7 +21,8 @@ const eslintConfig = [
           patterns: [
             {
               regex: "(^|/)features/[^/]+/.",
-              message: "features는 index.ts(barrel)를 통해서만 import하세요. 예) @/features/chat",
+              message:
+                "features는 index.ts(barrel)를 통해서만 import하세요. 예) @/features/timeline",
             },
             {
               // 라우트 비공개 폴더(_components, _constants 등 `_` 접두사)는 밖에서 import 금지.

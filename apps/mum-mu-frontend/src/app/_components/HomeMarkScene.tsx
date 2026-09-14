@@ -22,6 +22,8 @@ import { buildInflatedShapeGeometry } from "../_lib/inflatedShapeGeometry";
 interface HomeMarkSceneProps {
   /** 렌더러 초기화 실패(WebGL 미지원 등) 시 호출 — 부모가 정적 이미지로 되돌린다 */
   onFallback: () => void;
+  /** 첫 프레임을 실제로 그린 직후 1회 호출 — 부모가 이 시점에 폴백 이미지와 캔버스를 크로스페이드한다 */
+  onReady: () => void;
   className?: string;
 }
 
@@ -67,7 +69,7 @@ const parsePath = (d: string): ShapePath => {
  * 벡터 마크를 쿠션처럼 부풀려 노랑 재질로 렌더링하고, 포인터 위치에 따라 살짝 기울인다.
  * 화면 밖·탭 비활성·reduced-motion에서는 렌더 루프를 멈춘다.
  */
-export function HomeMarkScene({ onFallback, className }: HomeMarkSceneProps) {
+export function HomeMarkScene({ onFallback, onReady, className }: HomeMarkSceneProps) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -181,6 +183,15 @@ export function HomeMarkScene({ onFallback, className }: HomeMarkSceneProps) {
     });
     io.observe(host);
 
+    // 첫 프레임이 캔버스에 실제로 그려진 뒤에야 준비 신호 — 이미지 로드 시점에 걷으면 three 청크가 늦을 때 빈 화면이 깜빡인다
+    let ready = false;
+    const markReady = () => {
+      if (!ready) {
+        ready = true;
+        onReady();
+      }
+    };
+
     let frame = 0;
     let start = performance.now();
     const tick = (now: number) => {
@@ -195,10 +206,12 @@ export function HomeMarkScene({ onFallback, className }: HomeMarkSceneProps) {
       pivot.rotation.y = current.y + (reduceMotion ? 0 : Math.cos(t * 0.6) * 0.04);
       pivot.position.y = reduceMotion ? 0 : Math.sin(t * 0.9) * 3;
       renderer.render(scene, camera);
+      markReady();
     };
     if (reduceMotion) {
       pivot.rotation.set(base.x, base.y, 0);
       renderer.render(scene, camera);
+      markReady();
     } else {
       start = performance.now();
       frame = requestAnimationFrame(tick);
@@ -215,7 +228,7 @@ export function HomeMarkScene({ onFallback, className }: HomeMarkSceneProps) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [onFallback]);
+  }, [onFallback, onReady]);
 
   return (
     <div ref={hostRef} className={className} aria-hidden="true" data-testid="home-mark-scene" />

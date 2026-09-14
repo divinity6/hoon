@@ -1,4 +1,36 @@
+import { Fragment } from "react";
 import { EDUCATION, EXPERIENCES } from "../_constants/profile";
+
+/** 모바일에서는 줄을 띄우고(블록), md 이상에서는 구분자로 이어 붙여 한 문단으로 보인다 — 좁은 화면에서 긴 문단이 숨 가쁘게 읽히는 문제 */
+function ResponsiveLines({
+  parts,
+  separator,
+  mobileGap = "paragraph",
+}: {
+  parts: string[];
+  separator: string;
+  /** 모바일에서 줄 사이 간격 — 문단(넓게) 또는 목록 줄(좁게) */
+  mobileGap?: "paragraph" | "line";
+}) {
+  return (
+    <>
+      {parts.map((part, index) => (
+        <Fragment key={part}>
+          {index > 0 ? <span className="hidden md:inline">{separator}</span> : null}
+          <span
+            className={
+              index > 0
+                ? `${mobileGap === "paragraph" ? "mt-3" : "mt-1.5"} block md:mt-0 md:inline`
+                : "block md:inline"
+            }
+          >
+            {part}
+          </span>
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 /** 경력·학력 섹션 — PDF 3쪽(Work experience 타임라인 + Education)을 이력서 기준으로 다시 쓴 것. 데이터는 _constants/profile. */
 export function HomeExperience() {
@@ -28,7 +60,9 @@ export function HomeExperience() {
                   <p className="mt-1 text-sm tabular-nums text-muted-foreground">
                     {[project.period, ...project.stack].join(" | ")}
                   </p>
-                  <p className="mt-4 leading-relaxed text-foreground/80">{project.summary}</p>
+                  <p className="mt-4 leading-relaxed text-foreground/80">
+                    <ResponsiveLines parts={project.summary} separator=" " />
+                  </p>
                   {project.results.length > 0 ? (
                     <ul className="mt-4 space-y-1.5">
                       {project.results.map((result) => (
@@ -49,8 +83,12 @@ export function HomeExperience() {
                   <h4 className="text-lg font-semibold">그 외</h4>
                   <ul className="mt-3 space-y-1.5 text-foreground/80">
                     {experience.others.map((item) => (
-                      <li key={item} className="leading-relaxed">
-                        {item}
+                      <li key={Array.isArray(item) ? item[0] : item} className="leading-relaxed">
+                        {Array.isArray(item) ? (
+                          <ResponsiveLines parts={item} separator=", " mobileGap="line" />
+                        ) : (
+                          item
+                        )}
                       </li>
                     ))}
                   </ul>

@@ -37,11 +37,11 @@
 |------|------|------|------|
 | M 마크 (평면) | `src/app/_constants/brandMark.ts` → `_components/BrandMark.tsx` | 인라인 SVG 패스 | PDF K 마크와 같은 조형 문법(둥근 블록 + 삼각 컷 1개 + 반원 홈 2개)으로 새로 그림. 골 깊이 54·입구 30~126·하단 1/4·3/4 홈 r 3.4 (변형 3+4+4안 비교 후 확정), `currentColor` |
 | 파비콘 | `src/app/icon.svg` | SVG (Next 규약 파일) | 다크 라운드 사각 + 노랑 M |
-| 3D M (히어로) | `_components/HomeLogoScene.tsx` (Three.js) + 폴백 `public/brand/m-3d.webp` (10KB, 1040×770) | 실시간 3D + 래스터 폴백 | `BRAND_MARK_PATH_3D`(오목 모서리 — 골 꼭짓점·홈 — 반지름 10)를 `ExtrudeGeometry`(depth 14, bevelThickness 8 / bevelSize 4.5)로 돌출. **규칙: 오목 반지름 > bevelSize + 여유** — 베벨이 윤곽을 안쪽으로 밀 때 오목 모서리가 베벨보다 작으면 윤곽이 자기 교차해 실제 GPU에서 꼭짓점이 깨지고 홈이 뭉개진다(SwiftShader에선 안 보여서 놓쳤던 문제). 폴백은 씬을 헤드리스로 찍은 것 — 같은 host 비율이라 크로스페이드 시 위치가 맞음 |
+| 3D M (히어로) | `_components/HomeLogoScene.tsx` (Three.js) + `_lib/inflatedShapeGeometry.ts` + 폴백 `src/app/_assets/m-3d.webp` (9.5KB, 1096×812, `HomeLogo`가 정적 import) | 실시간 3D + 래스터 폴백 | `BRAND_MARK_PATH_3D`(골 깊이 72, 골 라운딩 10, 홈 r 5)를 **막 부풀리기(Inflate)** 로 세운 앞면 캡 — 윤곽 안쪽에서 푸아송 방정식을 풀어 쿠션 높이를 얻는다(아래 3D 히어로 절). 2026-08-30의 `ExtrudeGeometry` 돌출+베벨은 2026-09-05 폐기: 베벨 폭이 오목 반지름에 묶여 넓은 곡면을 못 만들고, 평평한 앞면에 하이라이트가 흐르지 않아 "테두리 두른 판"으로 보였다. 폴백은 씬을 헤드리스로 찍은 것 — 같은 host 비율이라 크로스페이드 시 위치가 맞음 |
 | 참고 원본 | `design-assets/portfolio-2025/extracted/`(K 원본 svg·png), `design-assets/brand/`(m-mark.svg, 비교안 compare*.png, 3D 캡처 png) | svg·png | 제작 과정·원본 보관 — 코드 정본은 `_constants/brandMark.ts` |
 
 - 자산은 CDN(`cdn.mum-mu.com`)이 아닌 **앱 번들**에 둔다 — `mum-mu.com`이 이미 CloudFront 뒤라 인스턴스가 반복 서빙하지 않고, 브랜드 자산은 코드와 배포 단위가 묶여야 신구 혼재가 없다. `cdn.mum-mu.com`은 사용자 업로드·가변 크기 이미지용
-- `public/brand/*`는 파일명에 해시가 없어 교체 시 CloudFront 무효화 필요 (배포 파이프라인이 자동 수행). 내용이 바뀌면 파일명에 버전을 붙이는 쪽이 안전
+- **`public/` vs 정적 import 기준 (2026-09-05 결정)** — 외부가 고정 URL로 불러야 하는 자산(`icon.svg`·`robots`·OG 이미지, CSS가 경로로 참조하는 Pretendard 분할 폰트)만 `public/`에 두고, 컴포넌트가 소유하는 자산(히어로 폴백 이미지)은 `src/app/_assets/`에서 import한다. import한 파일은 `/_next/static/media/<이름>.<내용해시>.webp`로 나가며 `Cache-Control: max-age=31536000, immutable`(최적화 라우트 결과는 10년)을 받아 내용이 바뀌면 파일명이 바뀌고, 브라우저·Next 이미지 최적화 캐시(Next 16 기본 TTL 4시간)·CloudFront가 자동 무효화된다. `public/` 파일은 `max-age=0, must-revalidate`라 방문마다 재검증 요청이 오리진까지 갈 수 있고, 교체 시 무효화를 사람이 책임져야 한다 — 폴백 webp를 `public/brand/`에 두었다가 교체 후 옛 이미지가 세 캐시 계층에 남는 문제를 실제로 겪고 바꾼 규칙. 번들 영향은 URL·크기 메타데이터뿐(`/` 첫 로드 153.0→153.4KB)
 
 ## 레이아웃 어휘 (PDF → 웹)
 | PDF | 웹 |
@@ -74,9 +74,14 @@ dataviz 검증기(`validate_palette.js --mode dark --surface #111111`) 통과 �
 - 라이트 테마 토글 — 로드맵에서 제외 (2026-09-05). 토큰 스코프(`data-theme="light"`)는 비용이 없어 유지하고 프로젝트 페이지의 라이트 섹션에 그대로 쓴다. 전역 토글 UI·persist가 필요해지면 다시 등록
 
 ## 3D 히어로 (`HomeLogo` + `HomeLogoScene`)
-- `HomeLogo`(client): `next/dynamic({ ssr:false })`로 씬을 분리 로드 — three.js 청크 **149KB gzip**은 대문 첫 로드(`/` 153.0KB, 도입 전 151.5KB)에 포함되지 않음. 폴백 `<Image priority>`를 먼저 그리고, 이미지 `onLoad` 후 씬을 페이드인(빈 자리 방지). WebGL 컨텍스트 없음·렌더러 초기화 실패 시 이미지 유지
-- `HomeLogoScene`: 환경맵·톤매핑 없이 조명만으로 PDF K 렌더의 3단(흰 하이라이트 / 노랑 중간 / 올리브 그림자) 재현 — DirectionalLight key + PointLight hotspot + rim + HemisphereLight(하늘 노랑/바닥 올리브) + AmbientLight(올리브). RoomEnvironment+ACES 조합은 노랑이 크림색으로 탈색돼 폐기
-- 지오메트리 검증은 반드시 실제 GPU(Metal)로 — SwiftShader는 자기 교차 윤곽의 z-fighting을 숨긴다
+- `HomeLogo`(client): `next/dynamic({ ssr:false })`로 씬을 분리 로드 — three.js 청크 **149KB gzip**은 대문 첫 로드(`/` 153.4KB, 도입 전 151.5KB)에 포함되지 않음. 폴백 `<Image priority>`를 먼저 그리고, 이미지 `onLoad` 후 씬을 페이드인(빈 자리 방지). WebGL 컨텍스트 없음·렌더러 초기화 실패 시 이미지 유지. WebGL 판정은 `useSyncExternalStore`(서버 스냅샷 true)로 — 초기 상태에서 `window`를 보면 서버("loading")와 클라이언트("fallback") 첫 마크업이 달라 hydration 불일치(React #418)가 났음. effect에서 setState하는 방식은 `react-hooks/set-state-in-effect` 규칙에 걸려 제외 (2026-09-05 수정)
+- **지오메트리 = 막 부풀리기** (`_lib/inflatedShapeGeometry.ts`, 2026-09-05): 바운딩 박스 격자(간격 1, 정점 약 1만8천)에서 윤곽 안쪽에 ∇²u = −1, 윤곽 위 u = 0 인 푸아송 방정식을 SOR로 풀고(220회, 경계는 격자 계단이 아닌 윤곽·격자선 실제 교차점 — Shortley–Weller), √(8u)/rimRadius(70)를 타원 1/4 프로파일 3/4 + 선형 1/4에 태워 높이(최대 17)로 쓴다. 윤곽 밖 정점은 가장 가까운 윤곽점에 붙여 실루엣이 패스를 그대로 따르고, 세 꼭짓점이 전부 바깥인 삼각형은 버려 골·홈을 가로지르지 않는다. 뒷면은 기울기 ±0.35rad에서 보이지 않아 앞면 캡만 만든다
+  - 거리장(SDF) 높이는 가장 가까운 가장자리가 바뀌는 중심선에서 꺾여 보석처럼 능선이 생김 → 푸아송으로 교체. 격자 계단 경계는 대각선 팔 가장자리에 톱니를 만듦 → Shortley–Weller로 해소. 순수 타원 프로파일은 t > 0.7부터 평평해 넓은 몸통이 판처럼 보임 → 선형 1/4 혼합
+  - 생성 비용: 메인 스레드에서 1회 약 120~230ms (M1, 동적 로드 이후 실행이라 첫 로드와 무관). 더 줄여야 하면 워커로 옮기거나 격자 간격을 키운다
+  - 3D 전용 패스는 골 깊이 72(평면 54)·홈 r 5(평면 3.4, PDF 3D K 실측 ≈ 4.3). 격자 간격보다 큰 오목 반지름이면 제한 없음
+- `HomeLogoScene` 조명: 환경맵·톤매핑 없이 조명만으로 PDF K 렌더의 3단(흰 하이라이트 / 노랑 중간 / 올리브 그림자) 재현 — DirectionalLight key(좌상) + PointLight hotspot(곡면을 따라 늘어지는 하이라이트) + rim + HemisphereLight(하늘 노랑/바닥 올리브) + AmbientLight(올리브). 재질 roughness 0.42 / clearcoat 0.8 / clearcoatRoughness 0.45. RoomEnvironment+ACES 조합은 노랑이 크림색으로 탈색돼 폐기
+- 구도: 히어로 그리드 1fr:1fr, 우측 컬럼 `max-w` 없이 꽉 채우고 마크는 캔버스 폭의 87% — PDF 표지의 K가 페이지 폭 약 37%를 차지하고 우측 가이드에 걸리는 비율
+- 렌더 검증은 반드시 실제 GPU(Metal)로 — SwiftShader는 자기 교차 윤곽의 z-fighting 등을 숨긴다
 - 상호작용: 포인터 위치 → 기울기 목표(±0.35/±0.25rad), 프레임마다 lerp. 화면 밖(IntersectionObserver)·탭 비활성·`prefers-reduced-motion`에서는 루프 정지(정지 시 1프레임만 렌더). DPR 상한 2, `powerPreference: low-power`
 - `preserveDrawingBuffer: true`는 폴백 이미지 재생성(헤드리스 `canvas.toDataURL`)을 위한 것 — 소형 캔버스 1개라 비용 무시
-- 폴백 재생성 (`design-assets/brand/m-3d.png`가 현재 캡처 원본): `pnpm build && pnpm start` → Playwright(`--use-gl=angle --use-angle=metal --ignore-gpu-blocklist`로 **실제 GPU** 사용, `reducedMotion: "reduce"`)로 `[data-testid="home-logo-scene"] canvas`를 `toDataURL` → sharp webp. `public/` 파일을 서버 실행 중에 추가하면 `next start`가 404를 내므로(공개 파일 목록을 기동 시 캐시) 서버 재시작 필요
+- 폴백 재생성 (`design-assets/brand/m-3d.png`가 현재 캡처 원본): `pnpm build && pnpm exec next start -p <포트>`(3000을 dev 서버가 쓰고 있으면 다른 포트) → Playwright(`--use-gl=angle --use-angle=metal --ignore-gpu-blocklist`로 **실제 GPU** 사용, `reducedMotion: "reduce"`, 뷰포트 1440×900·DPR 2)로 `[data-testid="home-logo-scene"] canvas`를 `toDataURL` → sharp webp(quality 82)로 `src/app/_assets/m-3d.webp`에 덮어쓰기. 파일명은 그대로 두면 된다(빌드가 내용 해시를 붙임). sharp는 앱 의존성이 아니라 pnpm 스토어(`node_modules/.pnpm/sharp@*`)의 것을 절대 경로로 require

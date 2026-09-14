@@ -39,7 +39,7 @@
 | 범용 UI | `packages/ui`, `src/components/` | 순수 역할명 | `Button`, `Spinner` |
 
 ### 라우트 비공개 폴더 (`_` 접두사)
-- 라우트 전용 파일은 역할별 `_` 폴더에 둔다 — `_components/`(컴포넌트), `_constants/`(상수), 필요 시 `_hooks/` 등 (2026-08-17 결정)
+- 라우트 전용 파일은 역할별 `_` 폴더에 둔다 — `_components/`(컴포넌트), `_constants/`(상수), `_lib/`(순수 함수·알고리즘), `_assets/`(컴포넌트가 import하는 이미지 등 — `public/`과의 구분 기준은 프론트 design.md), 필요 시 `_hooks/` 등 (2026-08-17 결정, `_lib`·`_assets`는 2026-09-05 추가)
 - `_` 접두사는 Next.js App Router의 private folder 관례 — 라우팅 제외 + 미래 예약 폴더명 충돌 방지, lint는 접두사 하나로 모든 역할 폴더를 자동 보호
 - import 방법: 자기 라우트에서 `./_components/X`, 비공개 폴더 사이에서는 형제 접근 `../_constants/X`만 허용
 - 알려진 한계: 비공개 폴더 안에 하위 폴더를 파면 그 안에서 형제 비공개 폴더 접근(`../../_x`)이 lint에 차단됨 — 비공개 폴더는 평평하게 유지할 것

@@ -5,7 +5,7 @@ const STACK = ["Typescript", "Javascript", "Vue", "React", "Nuxtjs", "Nextjs", "
 /** 대문 첫 화면 — PDF 표지(Portfolio / 워드마크 / 3D 마크)를 웹 비율로 옮긴 것. */
 export function HomeHero() {
   return (
-    <section className="mx-auto grid max-w-7xl items-center gap-10 px-[5%] py-16 md:min-h-[calc(100dvh-var(--site-nav-h))] md:grid-cols-[1.1fr_1fr] md:py-10">
+    <section className="mx-auto grid max-w-7xl items-center gap-10 px-[5%] py-16 md:min-h-[calc(100dvh-var(--site-nav-h))] md:grid-cols-[1fr_1fr] md:py-10">
       <div className="order-2 md:order-1">
         <p className="text-2xl font-light tracking-tight text-foreground/80 sm:text-3xl">
           Portfolio
@@ -31,7 +31,7 @@ export function HomeHero() {
       </div>
 
       <div className="order-1 flex justify-center md:order-2 md:justify-end">
-        <HomeLogo className="w-[80%] max-w-[520px] md:w-full" />
+        <HomeLogo className="w-[80%] max-w-[520px] md:w-full md:max-w-none" />
       </div>
     </section>
   );

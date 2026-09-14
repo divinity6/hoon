@@ -10,10 +10,12 @@ src/
 │   ├── page.tsx                → HomePage (대문 — HomeHero·HomeIntro·HomeContact 조립)
 │   ├── icon.svg                → 파비콘 (Next 규약 파일, M 마크)
 │   ├── _components/            → 루트 라우트 전용 — SiteNavigator(공통 상단 바, 활성 표시)·SiteFooter·BrandMark(인라인 M 마크)
-│   │                             HomeHero(표지)·HomeLogo(3D 씬 동적 로드 + 폴백 이미지)·HomeLogoScene(Three.js 돌출 M)
+│   │                             HomeHero(표지)·HomeLogo(3D 씬 동적 로드 + 폴백 이미지)·HomeLogoScene(Three.js 부풀린 M)
 │   │                             HomeIntro(노랑 섹션 + 페이지 진입 카드)·HomeContact
-│   ├── _constants/             → brandMark (M 마크 SVG 패스 — BrandMark·HomeLogoScene·icon.svg 공유, 3D용 홈 확대 패스)
+│   ├── _constants/             → brandMark (M 마크 SVG 패스 — BrandMark·icon.svg 공유, 3D 전용 패스는 골 깊이·홈 반지름 다름)
+│   ├── _lib/                   → inflatedShapeGeometry (2D 윤곽 → 푸아송 막 부풀리기 지오메트리, 순수 함수 — 3D 히어로 전용)
 │   ├── _fonts/                 → SUIT 라틴 서브셋 woff2 + next/font/local 정의 + LICENSE.md
+│   ├── _assets/                → 컴포넌트가 소유하는 정적 자산 (3D 히어로 폴백 m-3d.webp — import해 내용 해시·immutable 캐시를 받음, design.md)
 │   ├── sample/                 → 샘플 페이지 (배포 확인용)
 │   ├── sample/upload/          → S3 이미지 업로드 샘플 (page + _components/UploadClient)
 │   ├── perf/timeline/          → Safari 타임라인 성능 분석 도구
@@ -30,9 +32,8 @@ src/
 │   │                             parse.worker(파싱 전용 워커), useTimelineRecording 훅,
 │   │                             viewport(줌·팬·눈금·구간 통계 순수 함수) + useTimelineViewport 훅(뷰·선택·호버 상태)
 │   └── upload/                 → S3 업로드 도메인 — useUpload 훅 (Presigned 발급 → PUT → 목록 갱신)
-public/
-├── brand/                      → 3D M 히어로 폴백 이미지 m-3d.webp (씬 헤드리스 캡처, 재생성 방법은 design.md) — CDN이 아닌 앱 번들
-└── fonts/pretendard/           → Pretendard dynamic subset self-host (unicode-range 92분할 CSS + woff2)
+public/                         → 고정 URL이 필요한 것만 (컴포넌트 소유 자산은 src/app/_assets/ — 기준은 design.md)
+└── fonts/pretendard/           → Pretendard dynamic subset self-host (unicode-range 92분할 CSS + woff2, CSS가 경로로 참조)
 e2e/                            → Playwright e2e 테스트
 scripts/                        → first-load-size.mjs (라우트별 첫 로드 크기 측정, Next 16에서 제거된 빌드 출력 크기 컬럼 대체)
 ```

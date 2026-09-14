@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
+import fallbackImage from "../_assets/m-3d.webp";
 
 // three.js(~170KB gzip)는 대문 첫 로드 번들에서 분리 — 정적 이미지를 먼저 그리고 씬은 뒤에 붙는다
 const HomeLogoScene = dynamic(
@@ -19,25 +20,26 @@ interface HomeLogoProps {
  * 씬이 준비되면 이미지를 걷는다. WebGL이 없거나 초기화에 실패하면 이미지를 그대로 유지한다.
  */
 export function HomeLogo({ className }: HomeLogoProps) {
-  const [mode, setMode] = useState<"loading" | "scene" | "fallback">(() =>
-    typeof window !== "undefined" && !hasWebGL() ? "fallback" : "loading",
-  );
+  const [mode, setMode] = useState<"loading" | "scene" | "fallback">("loading");
   const handleFallback = useCallback(() => setMode("fallback"), []);
+  // WebGL 판정은 useSyncExternalStore로 — 서버 스냅샷(true)으로 hydration을 맞춘 뒤 클라이언트 값으로 넘어간다.
+  // 초기 상태에서 window를 보면 WebGL 없는 환경에서 서버("loading")·클라이언트("fallback") 마크업이 달라 React #418이 난다
+  const webglSupported = useSyncExternalStore(subscribeNever, getWebGLSupport, () => true);
+  const effectiveMode = webglSupported ? mode : "fallback";
 
   return (
     <div className={`relative aspect-[1600/1184] ${className ?? ""}`}>
-      {mode !== "fallback" ? (
+      {effectiveMode !== "fallback" ? (
         <HomeLogoScene
           onFallback={handleFallback}
           className="absolute inset-0 [&>canvas]:transition-opacity"
         />
       ) : null}
-      {/* 정적 폴백 — LCP 후보라 priority. 씬이 첫 프레임을 그리면 아래에서 서서히 사라진다 */}
+      {/* 정적 폴백 — LCP 후보라 priority. 씬이 첫 프레임을 그리면 아래에서 서서히 사라진다.
+          public/ 경로가 아닌 import인 이유: 내용 해시 파일명 + immutable 캐시를 받아 교체 시 브라우저·최적화·CDN 캐시가 자동 무효화됨 */}
       <Image
-        src="/brand/m-3d.webp"
+        src={fallbackImage}
         alt="mum-mu 3D 로고"
-        width={1600}
-        height={1184}
         priority
         sizes="(min-width: 768px) 40vw, 80vw"
         onLoad={() => {
@@ -47,12 +49,23 @@ export function HomeLogo({ className }: HomeLogoProps) {
           }
         }}
         className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-700 ${
-          mode === "scene" ? "opacity-0" : "opacity-100"
+          effectiveMode === "scene" ? "opacity-0" : "opacity-100"
         }`}
       />
     </div>
   );
 }
+
+const subscribeNever = () => () => {};
+
+// 스냅샷은 참조가 안정적이어야 하므로 한 번만 판정해 캐시
+let webglSupport: boolean | undefined;
+const getWebGLSupport = () => {
+  if (webglSupport === undefined) {
+    webglSupport = hasWebGL();
+  }
+  return webglSupport;
+};
 
 const hasWebGL = () => {
   try {

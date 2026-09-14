@@ -5,7 +5,6 @@ import {
   AmbientLight,
   Color,
   DirectionalLight,
-  ExtrudeGeometry,
   Group,
   HemisphereLight,
   Mesh,
@@ -17,7 +16,8 @@ import {
   WebGLRenderer,
 } from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
-import { BRAND_MARK_PATH_3D, BRAND_MARK_VIEWBOX } from "../_constants/brandMark";
+import { BRAND_MARK_PATH_3D } from "../_constants/brandMark";
+import { buildInflatedShapeGeometry } from "../_lib/inflatedShapeGeometry";
 
 interface HomeLogoSceneProps {
   /** 렌더러 초기화 실패(WebGL 미지원 등) 시 호출 — 부모가 정적 이미지로 되돌린다 */
@@ -27,23 +27,27 @@ interface HomeLogoSceneProps {
 
 const BRAND_YELLOW = 0xfff780;
 
-/** SVG 패스 문자열 → 세 겹 두께로 돌출한 M 마크 지오메트리 (원점 중심, 뷰포트 단위 1 = SVG 1) */
+/** 부풀리기 파라미터 — 폭 rimRadius 이하의 띠(팔)는 전면이 곡면, 더 두꺼운 곳(하단 몸통)은 가장자리만 곡면이고 가운데는 평평 */
+const INFLATE = {
+  spacing: 1,
+  rimRadius: 70,
+  height: 17,
+  curveDivisions: 16,
+  iterations: 220,
+} as const;
+
+/**
+ * SVG 패스 → 쿠션처럼 부푼 M 마크 앞면 (원점 중심, y-up, 단위 1 = SVG 1).
+ * 돌출+베벨 대신 막 부풀리기(푸아송)를 쓰는 이유: 베벨은 폭이 오목 반지름에 묶여 넓은 곡면을 만들 수 없고,
+ * 평평한 앞면에는 하이라이트가 흐르지 못해 "테두리 두른 판"으로 보였다. 기울기가 ±0.35rad라 뒷면은 보이지 않아 앞면만 만든다.
+ */
 const buildMarkGeometry = () => {
-  const shapes = parsePath(BRAND_MARK_PATH_3D).toShapes();
-  const geometry = new ExtrudeGeometry(shapes, {
-    depth: 14,
-    bevelEnabled: true,
-    // 베개처럼 부푼 앞면 = 넓은 베벨. 폭은 3D 패스의 오목 반지름(10)보다 확실히 작게 — brandMark.ts 주석 참고
-    bevelThickness: 8,
-    bevelSize: 4.5,
-    bevelOffset: 0,
-    bevelSegments: 14,
-    curveSegments: 24,
-  });
-  // SVG는 y가 아래로 커지므로 뒤집고, 마크 중심을 원점으로
-  geometry.scale(1, -1, 1);
-  geometry.translate(-BRAND_MARK_VIEWBOX.width / 2, BRAND_MARK_VIEWBOX.height / 2, -7);
-  geometry.computeVertexNormals();
+  const [shape] = parsePath(BRAND_MARK_PATH_3D).toShapes();
+  if (!shape) {
+    throw new Error("BRAND_MARK_PATH_3D produced no shape");
+  }
+  const geometry = buildInflatedShapeGeometry(shape, INFLATE);
+  geometry.translate(0, 0, -INFLATE.height / 2);
   return geometry;
 };
 
@@ -60,7 +64,7 @@ const parsePath = (d: string): ShapePath => {
 
 /**
  * 대문 히어로의 Three.js 3D M 마크.
- * 벡터 마크를 돌출·베벨 처리해 노랑 재질로 렌더링하고, 포인터 위치에 따라 살짝 기울인다.
+ * 벡터 마크를 쿠션처럼 부풀려 노랑 재질로 렌더링하고, 포인터 위치에 따라 살짝 기울인다.
  * 화면 밖·탭 비활성·reduced-motion에서는 렌더 루프를 멈춘다.
  */
 export function HomeLogoScene({ onFallback, className }: HomeLogoSceneProps) {
@@ -100,25 +104,34 @@ export function HomeLogoScene({ onFallback, className }: HomeLogoSceneProps) {
 
     const material = new MeshPhysicalMaterial({
       color: new Color(BRAND_YELLOW),
-      roughness: 0.44,
+      roughness: 0.42,
       metalness: 0,
-      clearcoat: 0.45,
-      clearcoatRoughness: 0.28,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.45,
     });
-    const mesh = new Mesh(buildMarkGeometry(), material);
+    let mesh: Mesh;
+    try {
+      mesh = new Mesh(buildMarkGeometry(), material);
+    } catch {
+      renderer.dispose();
+      renderer.domElement.remove();
+      onFallback();
+      return undefined;
+    }
     const pivot = new Group();
     pivot.add(mesh);
     scene.add(pivot);
 
-    // 환경맵·톤매핑 없이 조명 3점만 — PDF K 렌더의 "흰 하이라이트 / 노랑 중간 / 올리브 그림자" 3단을 직접 만든다
-    const key = new DirectionalLight(0xffffff, 1.9);
-    key.position.set(-60, 120, 220);
-    const hotspot = new PointLight(0xffffff, 42000, 0, 2);
-    hotspot.position.set(-15, 45, 160);
-    const rim = new DirectionalLight(0xfff2a8, 0.7);
+    // 환경맵·톤매핑 없이 조명만 — PDF K 렌더의 "흰 하이라이트 / 노랑 중간 / 올리브 그림자" 3단.
+    // 곡면이 있으므로 키 라이트(좌상)만으로 좌상→우하 명암이 생기고, 포인트 라이트 하이라이트는 곡률을 따라 길게 늘어진다
+    const key = new DirectionalLight(0xffffff, 1.45);
+    key.position.set(-130, 170, 170);
+    const hotspot = new PointLight(0xffffff, 40000, 0, 2);
+    hotspot.position.set(-40, 80, 130);
+    const rim = new DirectionalLight(0xfff2a8, 0.3);
     rim.position.set(170, -90, 110);
-    const shadowTint = new HemisphereLight(0xfff780, 0x4a4718, 0.5);
-    scene.add(key, hotspot, rim, shadowTint, new AmbientLight(0x8a8433, 0.35));
+    const shadowTint = new HemisphereLight(0xfffbc4, 0x2f2c0c, 0.75);
+    scene.add(key, hotspot, rim, shadowTint, new AmbientLight(0x5c5720, 0.35));
 
     // 포인터 → 목표 기울기, 매 프레임 lerp로 따라감. 기본 자세는 PDF 렌더처럼 살짝 우측·아래로 튼 각도
     const base = { x: -0.1, y: -0.28 };
@@ -148,12 +161,12 @@ export function HomeLogoScene({ onFallback, className }: HomeLogoSceneProps) {
       }
       renderer.setSize(clientWidth, clientHeight, false);
       camera.aspect = clientWidth / clientHeight;
-      // 마크 폭(155.6 + 베벨)이 뷰포트 폭의 ~85%를 차지하도록 거리 조정
+      // 마크 폭(155.6)이 뷰포트 폭의 ~87%를 차지하도록 거리 조정 — 기울였을 때 가까운 쪽이 커지는 여유 포함
       const fovRad = (camera.fov * Math.PI) / 180;
       const visibleWidthAt = (distance: number) =>
         2 * distance * Math.tan(fovRad / 2) * camera.aspect;
       camera.position.z = 420;
-      while (visibleWidthAt(camera.position.z) < 200 && camera.position.z < 1500) {
+      while (visibleWidthAt(camera.position.z) < 178 && camera.position.z < 1500) {
         camera.position.z += 10;
       }
       camera.updateProjectionMatrix();

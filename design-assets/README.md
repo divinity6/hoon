@@ -12,7 +12,7 @@ design-assets/
 └── brand/                       → 현재 브랜드(mum-mu) 제작물
     ├── m-mark.svg               → M 마크 최종 벡터 (코드 정본은 apps/mum-mu-frontend/src/app/_constants/brandMark.ts)
     ├── m-mark-compare*.png      → M 마크 결정 과정 비교안 (3안 → A 변형 4안 → 하단 홈 4안 → 홈 크기 3안)
-    └── m-3d.png                 → Three.js 씬 헤드리스 캡처 원본 (사이트 폴백 webp의 소스)
+    └── m-3d.png                 → Three.js 씬 헤드리스 캡처 원본 (사이트 폴백 `apps/mum-mu-frontend/src/app/_assets/m-3d.webp`의 소스)
 ```
 
 ## 대용량 파일 (git 제외)

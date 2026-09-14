@@ -9,6 +9,8 @@ src/
 │   ├── layout.tsx              → 루트 레이아웃 (SUIT 폰트 변수, Pretendard 링크, SiteNavigatorClient + SiteFooter 셸)
 │   ├── page.tsx                → HomePage (대문 — HomeHero·HomeIntro·HomeExperience·HomeContact 조립)
 │   ├── icon.svg                → 파비콘 (Next 규약 파일, M 마크)
+│   ├── opengraph-image.tsx     → OG 이미지 (Next 규약, 빌드 시 정적 PNG 1200×630 — SUIT ttf 인스턴스 + M 마크, 전 라우트 공통)
+│   ├── robots.ts · sitemap.ts   → 색인 규칙(/sample·/api 제외)·사이트맵 (Next 규약)
 │   ├── _components/            → 루트 라우트 전용 — SiteNavigatorClient(공통 상단 바, 활성 표시 — 서버 layout이 import하는 클라이언트 경계)·SiteFooter·BrandMark(인라인 M 마크)
 │   │                             HomeHero(표지)·HomeMarkClient(3D 씬 동적 로드 + 폴백 이미지 — 서버 HomeHero가 import하는 클라이언트 경계)·HomeMarkScene(Three.js 부풀린 M)
 │   │                             HomeIntro(노랑 섹션 + 페이지 진입 카드)·HomeExperience(경력·학력, 데이터는 _constants/profile)·HomeContact
@@ -17,6 +19,7 @@ src/
 │   ├── _lib/                   → inflatedShapeGeometry (2D 윤곽 → 푸아송 막 부풀리기 지오메트리, 순수 함수 — 3D 히어로 전용)
 │   ├── _fonts/                 → SUIT 라틴 서브셋 woff2 + next/font/local 정의 + LICENSE.md
 │   ├── _assets/                → 컴포넌트가 소유하는 정적 자산 (3D 히어로 폴백 m-3d.webp — import해 내용 해시·immutable 캐시를 받음, design.md)
+│   │                             SUIT-Regular/ExtraBold.latin.ttf (OG 이미지 렌더용 정적 인스턴스 — 런타임 fs로 읽음, 브라우저엔 안 나감)
 │   ├── sample/                 → 샘플 페이지 (배포 확인용)
 │   ├── sample/upload/          → S3 이미지 업로드 샘플 (page + _components/UploadClient)
 │   ├── perf/timeline/          → Safari 타임라인 성능 분석 도구

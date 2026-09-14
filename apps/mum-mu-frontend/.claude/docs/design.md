@@ -31,6 +31,7 @@
 - SUIT: `src/app/_fonts/SUIT-Variable.latin.woff2` — 가변 폰트를 `pyftsubset`으로 라틴·숫자·기호 서브셋(23KB)만 남김, `next/font/local`로 preload. 원본 624KB(한글 포함)를 그대로 쓰지 않는 이유: 한글은 Pretendard가 담당. **재생성은 `scripts/subset-suit.sh <원본>`** (범위·명령 고정, 원본은 GitHub sun-typeface/SUIT). **화살표 블록 U+2190-2199은 일부러 제외** (2026-09-14) — SUIT는 →를 꺾쇠(>) 모양으로 디자인해 "7장 → 99장"이 "7장 > 99장"으로 읽혔음. 제외하면 Pretendard의 화살표(선 있음)로 넘어간다. SUIT에 글리프가 있으면 Pretendard보다 먼저 잡히므로, 앞으로도 모양이 어긋나는 기호는 서브셋에서 빼는 방식으로 해결
 - Pretendard: `public/fonts/pretendard/` — 공식 **dynamic subset**(unicode-range 92분할, 총 3MB)을 self-host. 페이지에 쓰인 글자 범위의 파일만 내려받음. `next/font`가 unicode-range 분할을 지원하지 않아 `layout.tsx`에서 `<link rel="stylesheet">`로 수동 연결 (`no-css-tags` 규칙 disable + 사유 주석)
 - 라이선스: 둘 다 SIL OFL 1.1 — `src/app/_fonts/LICENSE.md`
+- **OG 이미지용 SUIT 정적 인스턴스** (`src/app/_assets/SUIT-Regular.latin.ttf`·`SUIT-ExtraBold.latin.ttf`, 각 17KB, 2026-09-14): `opengraph-image.tsx`의 Satori 렌더러는 woff2·가변 폰트를 못 읽어 wght 400·800을 정적으로 인스턴스한 순수 TTF가 필요. 생성: fontTools `instancer.instantiateVariableFont(원본, {"wght": N})` → 위 서브셋 범위로 `Subsetter` → **`flavor = None`으로 저장**(원본 flavor를 유지하면 확장자만 ttf인 woff2가 되어 빌드가 "Unsupported OpenType signature wOF2"로 실패). 브라우저에는 내려가지 않고 빌드 시 서버에서만 읽음
 - 숫자는 `tabular-nums` (타임라인 통계와 동일 규칙)
 
 ## 브랜드 자산
@@ -38,6 +39,7 @@
 |------|------|------|------|
 | M 마크 (평면) | `src/app/_constants/brandMark.ts` → `_components/BrandMark.tsx` | 인라인 SVG 패스 | PDF K 마크와 같은 조형 문법(둥근 블록 + 삼각 컷 1개 + 반원 홈 2개)으로 새로 그림. **골 깊이 72·입구 30~126·골 꼭짓점 라운딩 4·하단 1/4·3/4 홈 r 7** (2026-09-05 — 08-30의 골 54·홈 3.4는 3D 히어로와 달라 보이고 평면에서 홈이 안 보여 변경. 16px 파비콘에서도 깊은 골이 M으로 더 잘 읽힘 확인), `currentColor`. 3D 패스는 홈 r 5·골 라운딩 10만 다름(곡면에서는 홈이 그림자로 더 커 보임) |
 | 파비콘 | `src/app/icon.svg` | SVG (Next 규약 파일) | 다크 라운드 사각 + 노랑 M. 정적 파일이라 `BRAND_MARK_PATH` 문자열을 복사해 둔 것 — 마크를 고치면 같이 고칠 것 |
+| OG 이미지 | `src/app/opengraph-image.tsx` | Next 규약(ImageResponse → 정적 PNG 1200×630, 약 38KB) | 다크 배경 + "Portfolio / mummu(SUIT 800) / ● front-end developer_Jeon sehoon / mum-mu.com" + 우측 노랑 M(`BRAND_MARK_PATH`). 텍스트는 라틴만(한글은 폰트 데이터 추가 필요). 전 라우트 공통, `layout.tsx`의 openGraph·twitter 메타와 짝. 페이지별 OG 제목은 각 page의 `openGraph.title`로 덮어씀(부모 openGraph는 통째로 상속되므로) |
 | 3D M (히어로) | `_components/HomeMarkScene.tsx` (Three.js) + `_lib/inflatedShapeGeometry.ts` + 폴백 `src/app/_assets/m-3d.webp` (9.5KB, 1096×812, `HomeMarkClient`가 정적 import) | 실시간 3D + 래스터 폴백 | `BRAND_MARK_PATH_3D`(골 깊이 72, 골 라운딩 10, 홈 r 5)를 **막 부풀리기(Inflate)** 로 세운 앞면 캡 — 윤곽 안쪽에서 푸아송 방정식을 풀어 쿠션 높이를 얻는다(아래 3D 히어로 절). 2026-08-30의 `ExtrudeGeometry` 돌출+베벨은 2026-09-05 폐기: 베벨 폭이 오목 반지름에 묶여 넓은 곡면을 못 만들고, 평평한 앞면에 하이라이트가 흐르지 않아 "테두리 두른 판"으로 보였다. 폴백은 씬을 헤드리스로 찍은 것 — 같은 host 비율이라 크로스페이드 시 위치가 맞음 |
 | 참고 원본 | `design-assets/portfolio-2025/extracted/`(K 원본 svg·png), `design-assets/brand/`(m-mark.svg, 비교안 compare*.png, 3D 캡처 png) | svg·png | 제작 과정·원본 보관 — 코드 정본은 `_constants/brandMark.ts` |
 

@@ -28,3 +28,20 @@ test("경력·학력 섹션이 이력서 내용으로 렌더링된다", async ({
   await expect(page.getByRole("heading", { name: "Education" })).toBeVisible();
   await expect(page.getByText("전남대학교 시각정보디자인 학사")).toBeVisible();
 });
+
+test("OG·SEO 메타 태그가 나간다", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /mummu/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    /opengraph-image/,
+  );
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+    "content",
+    "summary_large_image",
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /^https:\/\/mum-mu\.com\/?$/,
+  );
+});

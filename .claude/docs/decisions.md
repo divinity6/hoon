@@ -111,8 +111,13 @@
 ## Docker / 컨테이너
 
 ### CloudFront 캐싱 TTL 전략
-- **현재**: 캐시 무효화만 설정, TTL 전략 미설정
-- **선택지**: 짧은 TTL / 긴 TTL / 파일 유형별 차등 캐싱
+- **현재** (2026-09-14 확인): 기본 동작은 관리형 `UseOriginCacheControlHeaders` — 오리진 Cache-Control 그대로(HTML `s-maxage=1년` + 배포 시 무효화, `_next/static` immutable 1년). `/_next/image*`만 커스텀 정책(쿼리 스트링·Accept 캐시 키). 프론트 infra.md 참고
+- **남은 결정**: 파일 유형별 차등이 필요한지(현재는 오리진 헤더 위임으로 충분)
+
+### CloudFront `/api/*` 쿼리 스트링 (2026-09-14)
+- **현재**: 기본 캐시 정책이 쿼리 스트링을 오리진에 전달하지 않음 — `/api/images`·`/api/upload/presigned`는 쿼리를 안 써서 영향 없음. GET `/api/images`가 오리진 헤더에 따라 캐시될 수 있는 점도 미확인
+- **선택지**: `/api/*` 동작 추가(캐시 비활성 + 쿼리·헤더 전부 전달, 관리형 `CachingDisabled` + `AllViewerExceptHostHeader`) / 쿼리를 쓰는 API가 생길 때 처리
+- **도입 조건**: 백엔드 앱 또는 쿼리 파라미터를 받는 API 라우트가 생길 때
 
 ### docker-compose 로컬/프로덕션 분리
 - **현재**: 하나의 docker-compose.yml

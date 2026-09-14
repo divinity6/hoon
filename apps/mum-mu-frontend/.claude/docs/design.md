@@ -27,7 +27,7 @@
 
 ## 타이포그래피
 - **SUIT**(라틴·숫자·기호) → **Pretendard**(한글) → 시스템 순 폴백. PDF와 같은 역할 분담
-- SUIT: `src/app/_fonts/SUIT-Variable.latin.woff2` — 가변 폰트를 `pyftsubset`으로 라틴 서브셋(24KB)만 남김, `next/font/local`로 preload. 원본 624KB(한글 포함)를 그대로 쓰지 않는 이유: 한글은 Pretendard가 담당
+- SUIT: `src/app/_fonts/SUIT-Variable.latin.woff2` — 가변 폰트를 `pyftsubset`으로 라틴·숫자·기호 서브셋(23KB)만 남김, `next/font/local`로 preload. 원본 624KB(한글 포함)를 그대로 쓰지 않는 이유: 한글은 Pretendard가 담당. **재생성은 `scripts/subset-suit.sh <원본>`** (범위·명령 고정, 원본은 GitHub sun-typeface/SUIT). **화살표 블록 U+2190-2199은 일부러 제외** (2026-09-14) — SUIT는 →를 꺾쇠(>) 모양으로 디자인해 "7장 → 99장"이 "7장 > 99장"으로 읽혔음. 제외하면 Pretendard의 화살표(선 있음)로 넘어간다. SUIT에 글리프가 있으면 Pretendard보다 먼저 잡히므로, 앞으로도 모양이 어긋나는 기호는 서브셋에서 빼는 방식으로 해결
 - Pretendard: `public/fonts/pretendard/` — 공식 **dynamic subset**(unicode-range 92분할, 총 3MB)을 self-host. 페이지에 쓰인 글자 범위의 파일만 내려받음. `next/font`가 unicode-range 분할을 지원하지 않아 `layout.tsx`에서 `<link rel="stylesheet">`로 수동 연결 (`no-css-tags` 규칙 disable + 사유 주석)
 - 라이선스: 둘 다 SIL OFL 1.1 — `src/app/_fonts/LICENSE.md`
 - 숫자는 `tabular-nums` (타임라인 통계와 동일 규칙)
@@ -46,17 +46,20 @@
 ## 레이아웃 어휘 (PDF → 웹)
 | PDF | 웹 |
 |-----|-----|
-| 상단 메타 바 `Portfolio | (front-end developer) | (kombiniert) | 2025` + 프로젝트 페이지 `● navigator Main Introduction 001 …` | `SiteNavigatorClient` — 좌: M 마크+mummu, 중: `<front-end developer>`, 우: `● navigator` + Main·Timeline. PDF의 `(001)` 넘버링은 2026-09-05 제거(항목이 적어 불필요). 활성 = `bg-secondary text-brand` + `aria-current` |
+| 상단 메타 바 `Portfolio | (front-end developer) | (kombiniert) | 2025` + 프로젝트 페이지 `● navigator Main Introduction 001 …` | `SiteNavigatorClient` — 좌: M 마크+mummu, 중: `<front-end developer>`, 우: `● navigator` + Main·Performance(→ `/perf/timeline`, 2026-09-14 "Timeline"은 모호해 개명). PDF의 `(001)` 넘버링은 2026-09-05 제거(항목이 적어 불필요). 활성 = `bg-secondary text-brand` + `aria-current` |
 | 좌하단 `+`, 우하단 `→ →` | `SiteFooter` — `+` / `mummu | Jeon sehoon` / `→`(GitHub) |
 | 가이드 격자선(양끝 5% + 4분할 컬럼), 노이즈 그레인 | `body::before` linear-gradient 격자(`--grid-line`), `body::after` SVG feTurbulence 데이터 URI(opacity .05) — 이미지 요청 0건 |
 | 표지 (2025 Portfolio / kombiniert / ● front-end developer_Jeon sehoon / 스택 알약 태그 / 3D K) | `HomeHero` — "Portfolio" / `mummu` / `HomeMarkClient`(3D). PDF의 스택 알약 태그는 2026-09-05 제거 — 6년차에게 언어·프레임워크 나열은 정보가 없고 키워드 이력서처럼 읽힘. 스택은 예정된 Tech-Stack 섹션에서 연차·맥락과 함께 |
-| 2쪽 노랑 풀배경 + 카드 4개(`<experience>` 등) | `HomeIntro` (`data-theme="yellow"`) — 카드는 timeline·github 진입점 + `<mummu>` 마크 카드 (chat 카드는 2026-09-05 챗봇 폐지로 삭제, 케이스 스터디 페이지가 생기면 카드 추가). PDF의 `*kombiniert` 각주는 삭제 |
+| 2쪽 노랑 풀배경 + 카드 4개(`<experience>` 등) | `HomeIntro` (`data-theme="yellow"`) — 카드는 performance(→ `/perf/timeline`)·github 진입점 + `<mummu>` 마크 카드 (chat 카드는 2026-09-05 챗봇 폐지로 삭제, 케이스 스터디 페이지가 생기면 카드 추가). PDF의 `*kombiniert` 각주는 삭제 |
+| 2쪽 소개 문구 ("일관된 사용자 경험…") | `HomeIntro` 문구는 PDF가 아닌 **이력서(2026-09-13판) 요약 문단** 기준 (2026-09-14) — "다른 개발자가 쓰는 코드를 만들어 온 프론트엔드 6년차" + 모노레포·블럭 에디터 + 최근 1년(1인 프론트·스파이크 캐시·Safari 실측). PDF 원문은 일반론이라 교체 |
+| 3쪽 프로필·Education·Work experience 타임라인 | `HomeExperience` (2026-09-14) — 데이터는 `_constants/profile.ts`(이력서에서 옮김, 문장·수치는 이력서 범위만). 회사(기간·역할) / 프로젝트(제목·기간 \| 스택·요약·성과 불릿) 2컬럼, 학력은 하단 리스트. 프로젝트 항목이 향후 케이스 스터디 페이지의 진입점이 됨 |
+| 4쪽 background·Tech-Stack 아이콘·Lecture | 웹에서는 **별도 섹션 없음** — 스택은 프로젝트마다 기간 옆에 텍스트로(맥락과 함께), background 문단·강의 목록은 싣지 않음 (연차에 맞지 않음, 2026-09-05·14 결정) |
 | 26쪽 연락처 | `HomeContact` — E-mail·GitHub만 (전화번호는 공개 웹에 싣지 않음) |
 | `〈front-end developer〉` 꺾쇠 라벨, `(001)` 괄호 넘버링 | 꺾쇠 라벨은 그대로. 괄호 넘버링은 네비에서 제거(2026-09-05) — 프로젝트 페이지 제목 등 다른 자리에서는 쓸 수 있음 |
 | `acheivement` (PDF 오타) | 웹에서는 `achievement` |
 
 - `--site-nav-h: 3.5rem` — 뷰포트 높이를 꽉 채우는 화면은 `h-[calc(100dvh-var(--site-nav-h))]`
-- 노출 라우트: `/`, `/perf/timeline`. `/sample`·`/sample/upload`는 배포 확인용이라 네비에서 제외 (필요 시 `NAV_ITEMS`에 추가)
+- 노출 라우트: `/`(Main), `/perf/timeline`(Performance). `/sample`·`/sample/upload`는 배포 확인용이라 네비에서 제외 (필요 시 `NAV_ITEMS`에 추가)
 
 ## 차트 팔레트 (`app/perf/timeline/_constants/chartColors.ts`)
 dataviz 검증기(`validate_palette.js --mode dark --surface #111111`) 통과 값. 브랜드 노랑(`#fff780`)은 OKLCH L 0.96으로 다크 시리즈 명도 밴드(0.48~0.67) 밖 → 시리즈가 아닌 **강조(`HIGHLIGHT`)** 전용: 브러시 선택 구간·크로스헤어·선택된 이벤트 마크.

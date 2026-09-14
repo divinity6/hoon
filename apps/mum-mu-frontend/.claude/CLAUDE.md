@@ -7,12 +7,13 @@
 src/
 ├── app/
 │   ├── layout.tsx              → 루트 레이아웃 (SUIT 폰트 변수, Pretendard 링크, SiteNavigatorClient + SiteFooter 셸)
-│   ├── page.tsx                → HomePage (대문 — HomeHero·HomeIntro·HomeContact 조립)
+│   ├── page.tsx                → HomePage (대문 — HomeHero·HomeIntro·HomeExperience·HomeContact 조립)
 │   ├── icon.svg                → 파비콘 (Next 규약 파일, M 마크)
 │   ├── _components/            → 루트 라우트 전용 — SiteNavigatorClient(공통 상단 바, 활성 표시 — 서버 layout이 import하는 클라이언트 경계)·SiteFooter·BrandMark(인라인 M 마크)
 │   │                             HomeHero(표지)·HomeMarkClient(3D 씬 동적 로드 + 폴백 이미지 — 서버 HomeHero가 import하는 클라이언트 경계)·HomeMarkScene(Three.js 부풀린 M)
-│   │                             HomeIntro(노랑 섹션 + 페이지 진입 카드)·HomeContact
+│   │                             HomeIntro(노랑 섹션 + 페이지 진입 카드)·HomeExperience(경력·학력, 데이터는 _constants/profile)·HomeContact
 │   ├── _constants/             → brandMark (M 마크 SVG 패스 — BrandMark·icon.svg 공유, 3D 전용 패스는 골 깊이·홈 반지름 다름)
+│   │                             profile (경력·학력 데이터 — 이력서 2026-09-13판에서 옮김, 이력서 범위 밖 문장·수치 금지)
 │   ├── _lib/                   → inflatedShapeGeometry (2D 윤곽 → 푸아송 막 부풀리기 지오메트리, 순수 함수 — 3D 히어로 전용)
 │   ├── _fonts/                 → SUIT 라틴 서브셋 woff2 + next/font/local 정의 + LICENSE.md
 │   ├── _assets/                → 컴포넌트가 소유하는 정적 자산 (3D 히어로 폴백 m-3d.webp — import해 내용 해시·immutable 캐시를 받음, design.md)
@@ -36,6 +37,7 @@ public/                         → 고정 URL이 필요한 것만 (컴포넌트
 └── fonts/pretendard/           → Pretendard dynamic subset self-host (unicode-range 92분할 CSS + woff2, CSS가 경로로 참조)
 e2e/                            → Playwright e2e 테스트
 scripts/                        → first-load-size.mjs (라우트별 첫 로드 크기 측정, Next 16에서 제거된 빌드 출력 크기 컬럼 대체)
+                                  subset-suit.sh (SUIT 라틴 서브셋 재생성 — 범위 고정, 화살표 블록 제외 사유는 design.md)
 ```
 - 경로 별칭: `@/*` → `src/*`
 - 도메인 로직은 `src/features/<도메인>/`, 특정 라우트 전용 파일은 해당 라우트의 `_components/`·`_constants/` 등 `_` 비공개 폴더에 코로케이션

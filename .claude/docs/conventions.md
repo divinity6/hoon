@@ -46,8 +46,10 @@
 
 ### 네이밍 규칙
 - `page.tsx`는 `<라우트>Page` (서버 컴포넌트, 얇은 진입점) — `export default function HomePage()`
-- 클라이언트 경계 루트는 `<라우트>Client` (`"use client"`, 상태 관리 + 조립)
-- 역할명은 UI 영역 기준 복합어 허용 (`HomeSearchBar`) — 단, **부모 컴포넌트명·예약 접미사(Page/Client)는 자식 이름에 상속 금지** (`HomeClientComposer` ❌)
+- **`Client` 접미사 = 서버 → 클라이언트 경계** (2026-09-05 재정의): 서버 컴포넌트(page·layout·서버 섹션)가 직접 import하는 `"use client"` 컴포넌트는 `<이름>Client`. 라우트 루트(`TimelineClient`·`UploadClient`)든 서버 페이지 안의 클라이언트 섬(`HomeMarkClient`·`SiteNavigatorClient`)이든 동일. 클라이언트 컴포넌트가 import하는 자식은 어차피 클라이언트라 접미사 없음(`HomeMarkScene`, 타임라인 차트들)
+  - 근거: 이 경계에서만 props 직렬화 제약(함수·클래스 인스턴스·이벤트 핸들러 불가)이 걸리고 클라이언트 번들이 시작된다. `"use client"`는 파일을 열어야 보이지만 접미사는 import 자리에서 읽힌다
+  - 이전 정의("라우트의 클라이언트 경계 루트")는 서버 페이지에 클라이언트 섬이 박힌 대문 구조를 설명하지 못해 교체. 기계 판정 가능("`use client` 없는 파일이 import하는 `use client` 파일은 이름이 Client로 끝난다") — 이름과 지시자 불일치를 잡는 lint는 decisions.md
+- 역할명은 UI 영역 기준 복합어 허용 (`HomeSearchBar`) — 단, **부모 컴포넌트명·예약 접미사(Page/Client)는 자식 이름에 상속 금지** (`HomeClientComposer` ❌ — 단, 자식이 그 자체로 서버→클라이언트 경계면 자기 이름에 Client가 붙는 것이지 상속이 아님)
 - 층 표시용 접두사 금지 (`FeatureTimeline`, `DomainTimeline` ❌) — 층 구분은 라우트 목록 + lint 경계가 담당
 
 ### 승격 규칙 (이사 = 개명)

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { suit } from "./_fonts/fonts";
 import { SiteFooter } from "./_components/SiteFooter";
-import { SiteNavigator } from "./_components/SiteNavigator";
+import { SiteNavigatorClient } from "./_components/SiteNavigatorClient";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css" />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <SiteNavigator />
+        <SiteNavigatorClient />
         <div className="flex-1">{children}</div>
         <SiteFooter />
       </body>

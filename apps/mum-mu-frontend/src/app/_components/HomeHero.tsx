@@ -1,8 +1,6 @@
-import { HomeMark } from "./HomeMark";
+import { HomeMarkClient } from "./HomeMarkClient";
 
-const STACK = ["Typescript", "Javascript", "Vue", "React", "Nuxtjs", "Nextjs", "Nodejs"];
-
-/** 대문 첫 화면 — PDF 표지(Portfolio / 워드마크 / 3D 마크)를 웹 비율로 옮긴 것. */
+/** 대문 첫 화면 — PDF 표지(Portfolio / 워드마크 / 3D 마크)를 웹 비율로 옮긴 것. PDF의 스택 알약 태그는 뺐다(design.md). */
 export function HomeHero() {
   return (
     <section className="mx-auto grid max-w-7xl items-center gap-10 px-[5%] py-16 md:min-h-[calc(100dvh-var(--site-nav-h))] md:grid-cols-[1fr_1fr] md:py-10">
@@ -17,21 +15,10 @@ export function HomeHero() {
           <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full bg-brand" />
           front-end developer_Jeon sehoon
         </p>
-
-        <ul className="mt-12 flex flex-wrap gap-1.5" aria-label="기술 스택">
-          {STACK.map((name) => (
-            <li
-              key={name}
-              className="rounded-full border border-foreground/60 px-2.5 py-0.5 text-xs text-foreground/80"
-            >
-              {name}
-            </li>
-          ))}
-        </ul>
       </div>
 
       <div className="order-1 flex justify-center md:order-2 md:justify-end">
-        <HomeMark className="w-[80%] max-w-[520px] md:w-full md:max-w-none" />
+        <HomeMarkClient className="w-[80%] max-w-[520px] md:w-full md:max-w-none" />
       </div>
     </section>
   );

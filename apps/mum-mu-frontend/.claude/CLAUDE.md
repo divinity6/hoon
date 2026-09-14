@@ -6,11 +6,11 @@
 ```
 src/
 ├── app/
-│   ├── layout.tsx              → 루트 레이아웃 (SUIT 폰트 변수, Pretendard 링크, SiteNavigator + SiteFooter 셸)
+│   ├── layout.tsx              → 루트 레이아웃 (SUIT 폰트 변수, Pretendard 링크, SiteNavigatorClient + SiteFooter 셸)
 │   ├── page.tsx                → HomePage (대문 — HomeHero·HomeIntro·HomeContact 조립)
 │   ├── icon.svg                → 파비콘 (Next 규약 파일, M 마크)
-│   ├── _components/            → 루트 라우트 전용 — SiteNavigator(공통 상단 바, 활성 표시)·SiteFooter·BrandMark(인라인 M 마크)
-│   │                             HomeHero(표지)·HomeMark(3D 씬 동적 로드 + 폴백 이미지)·HomeMarkScene(Three.js 부풀린 M)
+│   ├── _components/            → 루트 라우트 전용 — SiteNavigatorClient(공통 상단 바, 활성 표시 — 서버 layout이 import하는 클라이언트 경계)·SiteFooter·BrandMark(인라인 M 마크)
+│   │                             HomeHero(표지)·HomeMarkClient(3D 씬 동적 로드 + 폴백 이미지 — 서버 HomeHero가 import하는 클라이언트 경계)·HomeMarkScene(Three.js 부풀린 M)
 │   │                             HomeIntro(노랑 섹션 + 페이지 진입 카드)·HomeContact
 │   ├── _constants/             → brandMark (M 마크 SVG 패스 — BrandMark·icon.svg 공유, 3D 전용 패스는 골 깊이·홈 반지름 다름)
 │   ├── _lib/                   → inflatedShapeGeometry (2D 윤곽 → 푸아송 막 부풀리기 지오메트리, 순수 함수 — 3D 히어로 전용)

@@ -11,7 +11,7 @@ const HomeMarkScene = dynamic(
   { ssr: false },
 );
 
-interface HomeMarkProps {
+interface HomeMarkClientProps {
   className?: string;
 }
 
@@ -19,7 +19,7 @@ interface HomeMarkProps {
  * 히어로 3D 마크 — 3D 씬(Three.js) 위에 정적 폴백 이미지를 겹쳐 두고,
  * 씬이 준비되면 이미지를 걷는다. WebGL이 없거나 초기화에 실패하면 이미지를 그대로 유지한다.
  */
-export function HomeMark({ className }: HomeMarkProps) {
+export function HomeMarkClient({ className }: HomeMarkClientProps) {
   const [mode, setMode] = useState<"loading" | "scene" | "fallback">("loading");
   const handleFallback = useCallback(() => setMode("fallback"), []);
   // WebGL 판정은 useSyncExternalStore로 — 서버 스냅샷(true)으로 hydration을 맞춘 뒤 클라이언트 값으로 넘어간다.

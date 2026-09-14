@@ -18,7 +18,7 @@ const NAV_ITEMS: NavItem[] = [
  * 전 페이지 공통 상단 바 — 포트폴리오 PDF의 메타 바(Portfolio | (front-end developer) | …)와
  * 프로젝트 페이지 navigator(Main Introduction 001 002 …)를 하나로 합친 것 — 괄호 넘버링은 항목이 적어 뺐다.
  */
-export function SiteNavigator() {
+export function SiteNavigatorClient() {
   const pathname = usePathname();
 
   return (

@@ -9,7 +9,7 @@ design-assets/
 │   ├── portfolio_ref.pdf        → 원본 77MB (git 제외 — 아래 "대용량 파일")
 │   ├── pages/p-01..26.jpg       → 페이지 렌더(60dpi, 열람용) — PDF 없이도 분위기·레이아웃 확인 가능
 │   └── extracted/               → PDF에서 추출한 K 마크(벡터 svg, png)·3D K(래스터 알파 복원 png)
-└── brand/                       → 현재 브랜드(mum-mu) 제작물
+└── brand/                       → 현재 브랜드(mummu) 제작물
     ├── m-mark.svg               → M 마크 최종 벡터 (코드 정본은 apps/mum-mu-frontend/src/app/_constants/brandMark.ts)
     ├── m-mark-compare*.png      → M 마크 결정 과정 비교안 (3안 → A 변형 4안 → 하단 홈 4안 → 홈 크기 3안)
     └── m-3d.png                 → Three.js 씬 헤드리스 캡처 원본 (사이트 폴백 `apps/mum-mu-frontend/src/app/_assets/m-3d.webp`의 소스)

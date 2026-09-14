@@ -6,20 +6,20 @@ import { useCallback, useState, useSyncExternalStore } from "react";
 import fallbackImage from "../_assets/m-3d.webp";
 
 // three.js(~170KB gzip)는 대문 첫 로드 번들에서 분리 — 정적 이미지를 먼저 그리고 씬은 뒤에 붙는다
-const HomeLogoScene = dynamic(
-  () => import("./HomeLogoScene").then((module) => module.HomeLogoScene),
+const HomeMarkScene = dynamic(
+  () => import("./HomeMarkScene").then((module) => module.HomeMarkScene),
   { ssr: false },
 );
 
-interface HomeLogoProps {
+interface HomeMarkProps {
   className?: string;
 }
 
 /**
- * 히어로 로고 — 3D 씬(Three.js) 위에 정적 폴백 이미지를 겹쳐 두고,
+ * 히어로 3D 마크 — 3D 씬(Three.js) 위에 정적 폴백 이미지를 겹쳐 두고,
  * 씬이 준비되면 이미지를 걷는다. WebGL이 없거나 초기화에 실패하면 이미지를 그대로 유지한다.
  */
-export function HomeLogo({ className }: HomeLogoProps) {
+export function HomeMark({ className }: HomeMarkProps) {
   const [mode, setMode] = useState<"loading" | "scene" | "fallback">("loading");
   const handleFallback = useCallback(() => setMode("fallback"), []);
   // WebGL 판정은 useSyncExternalStore로 — 서버 스냅샷(true)으로 hydration을 맞춘 뒤 클라이언트 값으로 넘어간다.
@@ -30,7 +30,7 @@ export function HomeLogo({ className }: HomeLogoProps) {
   return (
     <div className={`relative aspect-[1600/1184] ${className ?? ""}`}>
       {effectiveMode !== "fallback" ? (
-        <HomeLogoScene
+        <HomeMarkScene
           onFallback={handleFallback}
           className="absolute inset-0 [&>canvas]:transition-opacity"
         />
@@ -39,7 +39,7 @@ export function HomeLogo({ className }: HomeLogoProps) {
           public/ 경로가 아닌 import인 이유: 내용 해시 파일명 + immutable 캐시를 받아 교체 시 브라우저·최적화·CDN 캐시가 자동 무효화됨 */}
       <Image
         src={fallbackImage}
-        alt="mum-mu 3D 로고"
+        alt="mummu 3D 마크"
         priority
         sizes="(min-width: 768px) 40vw, 80vw"
         onLoad={() => {

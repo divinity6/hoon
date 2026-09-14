@@ -1,9 +1,9 @@
 # 폰트 라이선스
 
-| 폰트 | 파일 | 라이선스 | 출처 |
-|------|------|----------|------|
-| SUIT Variable | `SUIT-Variable.latin.woff2` (pyftsubset 라틴 서브셋) | SIL Open Font License 1.1 | https://github.com/sun-typeface/SUIT |
-| Pretendard Variable | `public/fonts/pretendard/` (dynamic subset v1.3.9) | SIL Open Font License 1.1 | https://github.com/orioncactus/pretendard |
+| 폰트                | 파일                                                 | 라이선스                  | 출처                                      |
+| ------------------- | ---------------------------------------------------- | ------------------------- | ----------------------------------------- |
+| SUIT Variable       | `SUIT-Variable.latin.woff2` (pyftsubset 라틴 서브셋) | SIL Open Font License 1.1 | https://github.com/sun-typeface/SUIT      |
+| Pretendard Variable | `public/fonts/pretendard/` (dynamic subset v1.3.9)   | SIL Open Font License 1.1 | https://github.com/orioncactus/pretendard |
 
 두 폰트 모두 OFL 1.1 — 웹 임베딩·재배포 허용, 폰트 자체를 판매하는 것만 금지.
 

@@ -67,7 +67,7 @@ export function HomeIntro() {
           ))}
           <li className="relative flex aspect-square flex-col justify-between rounded-2xl border border-border p-4">
             <BrandMark className="h-8 w-auto" />
-            <span className="text-lg font-semibold">&lt;mum-mu&gt;</span>
+            <span className="text-lg font-semibold">&lt;mummu&gt;</span>
             <span
               aria-hidden="true"
               className="absolute bottom-4 right-4 h-8 w-8 rounded-full bg-[radial-gradient(circle_at_35%_30%,#6b6b6b_0%,#1e1e1e_60%)]"

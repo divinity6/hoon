@@ -7,7 +7,7 @@ export function SiteFooter() {
           +
         </span>
         <p>
-          <span className="text-foreground">mum-mu</span> | Jeon sehoon
+          <span className="text-foreground">mummu</span> | Jeon sehoon
         </p>
         <a
           href="https://github.com/divinity6"

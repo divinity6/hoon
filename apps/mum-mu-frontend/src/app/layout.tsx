@@ -6,8 +6,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "mum-mu | hoon portfolio",
-    template: "%s | mum-mu",
+    default: "mummu | hoon portfolio",
+    template: "%s | mummu",
   },
   description:
     "front-end developer Jeon sehoon 포트폴리오 — 직접 만든 도구를 돌려볼 수 있는 작업실",

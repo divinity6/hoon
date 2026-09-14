@@ -1,4 +1,4 @@
-import { HomeLogo } from "./HomeLogo";
+import { HomeMark } from "./HomeMark";
 
 const STACK = ["Typescript", "Javascript", "Vue", "React", "Nuxtjs", "Nextjs", "Nodejs"];
 
@@ -11,7 +11,7 @@ export function HomeHero() {
           Portfolio
         </p>
         <h1 className="mt-1 text-6xl font-extrabold leading-none tracking-tighter sm:text-7xl lg:text-8xl">
-          mum-mu
+          mummu
         </h1>
         <p className="mt-5 flex items-center gap-2.5 text-lg font-medium sm:text-xl">
           <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full bg-brand" />
@@ -31,7 +31,7 @@ export function HomeHero() {
       </div>
 
       <div className="order-1 flex justify-center md:order-2 md:justify-end">
-        <HomeLogo className="w-[80%] max-w-[520px] md:w-full md:max-w-none" />
+        <HomeMark className="w-[80%] max-w-[520px] md:w-full md:max-w-none" />
       </div>
     </section>
   );

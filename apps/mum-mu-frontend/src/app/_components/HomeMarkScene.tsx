@@ -19,7 +19,7 @@ import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { BRAND_MARK_PATH_3D } from "../_constants/brandMark";
 import { buildInflatedShapeGeometry } from "../_lib/inflatedShapeGeometry";
 
-interface HomeLogoSceneProps {
+interface HomeMarkSceneProps {
   /** 렌더러 초기화 실패(WebGL 미지원 등) 시 호출 — 부모가 정적 이미지로 되돌린다 */
   onFallback: () => void;
   className?: string;
@@ -67,7 +67,7 @@ const parsePath = (d: string): ShapePath => {
  * 벡터 마크를 쿠션처럼 부풀려 노랑 재질로 렌더링하고, 포인터 위치에 따라 살짝 기울인다.
  * 화면 밖·탭 비활성·reduced-motion에서는 렌더 루프를 멈춘다.
  */
-export function HomeLogoScene({ onFallback, className }: HomeLogoSceneProps) {
+export function HomeMarkScene({ onFallback, className }: HomeMarkSceneProps) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -218,6 +218,6 @@ export function HomeLogoScene({ onFallback, className }: HomeLogoSceneProps) {
   }, [onFallback]);
 
   return (
-    <div ref={hostRef} className={className} aria-hidden="true" data-testid="home-logo-scene" />
+    <div ref={hostRef} className={className} aria-hidden="true" data-testid="home-mark-scene" />
   );
 }

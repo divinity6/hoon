@@ -7,18 +7,16 @@ import { BrandMark } from "./BrandMark";
 interface NavItem {
   href: string;
   label: string;
-  /** PDF navigator 바의 (001) 식 넘버링 — Main은 번호 없음 */
-  index?: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Main" },
-  { href: "/perf/timeline", label: "Timeline", index: "001" },
+  { href: "/perf/timeline", label: "Timeline" },
 ];
 
 /**
  * 전 페이지 공통 상단 바 — 포트폴리오 PDF의 메타 바(Portfolio | (front-end developer) | …)와
- * 프로젝트 페이지 navigator(Main Introduction 001 002 …)를 하나로 합친 것.
+ * 프로젝트 페이지 navigator(Main Introduction 001 002 …)를 하나로 합친 것 — 괄호 넘버링은 항목이 적어 뺐다.
  */
 export function SiteNavigator() {
   const pathname = usePathname();
@@ -28,7 +26,7 @@ export function SiteNavigator() {
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-6 px-[5%]">
         <Link href="/" className="flex items-center gap-2.5 text-sm font-semibold tracking-tight">
           <BrandMark className="h-3.5 w-auto text-brand" />
-          mum-mu
+          mummu
         </Link>
 
         <span className="hidden text-xs text-muted-foreground md:inline">
@@ -51,9 +49,6 @@ export function SiteNavigator() {
                   active ? "bg-secondary text-brand" : "text-muted-foreground"
                 }`}
               >
-                {item.index ? (
-                  <span className="mr-1 tabular-nums opacity-70">({item.index})</span>
-                ) : null}
                 {item.label}
               </Link>
             );

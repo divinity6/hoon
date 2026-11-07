@@ -50,6 +50,13 @@ export function HomeExperience() {
               {experience.note ? (
                 <p className="mt-1 text-sm text-muted-foreground">{experience.note}</p>
               ) : null}
+              {experience.employment ? (
+                <ul className="mt-1 text-sm tabular-nums text-muted-foreground">
+                  {experience.employment.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              ) : null}
               <p className="mt-3 text-sm text-foreground/80">{experience.role}</p>
             </div>
 

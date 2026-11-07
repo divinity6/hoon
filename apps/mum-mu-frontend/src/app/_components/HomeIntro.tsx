@@ -25,7 +25,7 @@ const CARDS: IntroCard[] = [
   },
 ];
 
-/** 소개 섹션 — PDF 2쪽(노랑 풀배경 + 카드 4개)을 옮긴 것. 문구는 이력서(2026-09-13판) 요약 문단 기준. 카드는 각 페이지로 가는 진입점. */
+/** 소개 섹션 — PDF 2쪽(노랑 풀배경 + 카드 4개)을 옮긴 것. 문구는 이력서(2026-11-07판) 요약 문단 기준. 카드는 각 페이지로 가는 진입점. */
 export function HomeIntro() {
   return (
     <section data-theme="yellow" className="bg-background text-foreground">

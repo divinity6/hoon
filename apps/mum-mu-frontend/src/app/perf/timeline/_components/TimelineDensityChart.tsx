@@ -44,7 +44,7 @@ export function TimelineDensityChart({ events, view, origin, hoverT }: TimelineD
       viewBox={`0 0 ${TRACK_VIEW_W} ${VIEW_H}`}
       className="w-full"
       role="img"
-      aria-label="스크립트·레이아웃 이벤트 밀도 차트"
+      aria-label="스크립트/레이아웃 이벤트 밀도 차트"
     >
       <g transform={`translate(${TRACK_PAD.left + 8}, ${PAD.top - 8})`} fontSize={11}>
         <rect x={-4} y={-8} width={8} height={8} rx={1} fill={SERIES_COLORS.blue} />

@@ -14,7 +14,7 @@ export function TimelineSummaryCards({ summary }: TimelineSummaryCardsProps) {
       note: `${((summary.scriptBusyTime / summary.duration) * 100).toFixed(1)}%`,
     },
     {
-      label: "레이아웃·페인트 점유",
+      label: "레이아웃/페인트 점유",
       value: formatSeconds(summary.layoutBusyTime),
       note: `${((summary.layoutBusyTime / summary.duration) * 100).toFixed(1)}%`,
     },

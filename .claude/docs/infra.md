@@ -43,7 +43,7 @@
 | Secret | 설명 |
 |--------|------|
 | `AWS_ROLE_ARN` | GitHub Actions용 IAM 역할 ARN (OIDC 인증) |
-| `EC2_HOST` | EC2 탄력적 IP (EC2_HOST) |
+| `EC2_HOST` | EC2 탄력적 IP (값은 시크릿에만 둔다, 문서와 커밋에 적지 않음) |
 | `EC2_SSH_KEY` | EC2 SSH 프라이빗 키 (mummu-service-prod-v2.pem) |
 
 ## EC2 초기 세팅 (참고용)

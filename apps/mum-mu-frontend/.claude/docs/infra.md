@@ -4,7 +4,7 @@
 
 | 서비스 | 상세 |
 |--------|------|
-| EC2 t2.micro | `mummu-service-prod`, ap-northeast-2, 탄력적 IP: `EC2_HOST` |
+| EC2 t2.micro | `mummu-service-prod`, ap-northeast-2, 탄력적 IP는 Actions 시크릿 `EC2_HOST`(문서에 적지 않음) |
 | ECR | `730307442323.dkr.ecr.ap-northeast-2.amazonaws.com/mummu-service-prod` |
 | CloudFront | ID: `E5UQ18FPDEGMT`, 도메인: `d2nztv84gcfi8y.cloudfront.net`. 오리진 `ec2.mum-mu.com`(http-only) |
 | CloudFront 캐시 동작 | 기본: AWS 관리형 `UseOriginCacheControlHeaders`(`83da9c7e-…`) — 오리진 Cache-Control 존중, **쿼리 스트링은 캐시 키에 없고 오리진에도 전달되지 않음**. `/_next/image*`: 커스텀 정책 `mummu-next-image`(`7be8d2b6-5578-4d32-ab0f-ffa6d050a45c`) — 쿼리 스트링 전부 + `Accept` 헤더를 캐시 키에 포함, 쿠키 제외, gzip/brotli, TTL 0/0/1년(오리진 헤더 존중). 2026-09-14 추가 |

@@ -7,7 +7,7 @@
 design-assets/
 ├── portfolio-2025/              → 2025 포트폴리오 PDF (Illustrator, 26쪽) — 사이트 디자인 시스템의 출처
 │   ├── portfolio_ref.pdf        → 원본 77MB (git 제외 — 아래 "대용량 파일")
-│   ├── pages/p-01..26.jpg       → 페이지 렌더(60dpi, 열람용) — PDF 없이도 분위기·레이아웃 확인 가능
+│   ├── pages/p-01..26.jpg       → 페이지 렌더(60dpi, 열람용) — PDF 없이도 분위기와 레이아웃 확인 가능. p-03, p-26은 연락처 줄을 가린 판(리포 공개 전환, 2026-12-15)
 │   └── extracted/               → PDF에서 추출한 K 마크(벡터 svg, png)·3D K(래스터 알파 복원 png)
 └── brand/                       → 현재 브랜드(mummu) 제작물
     ├── m-mark.svg               → M 마크 최종 벡터 (코드 정본은 apps/mum-mu-frontend/src/app/_constants/brandMark.ts)

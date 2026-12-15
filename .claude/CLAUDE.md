@@ -84,7 +84,7 @@ samples/          → 실데이터 샘플 (타임라인 recording 실파일, git
 | [.claude/docs/conventions.md](.claude/docs/conventions.md) | 컴포넌트/유틸 추가 방법, 스타일링 규칙, 코드 작성 규칙 |
 | [.claude/docs/infra.md](.claude/docs/infra.md) | AWS 구조, EC2 구성, 브랜치 전략, 배포 파이프라인 |
 | [.claude/docs/decisions.md](.claude/docs/decisions.md) | 추후 검토가 필요한 미결정 사항 목록 |
-| [.claude/docs/roadmap.md](.claude/docs/roadmap.md) | 프로젝트 로드맵 (핵심 목표, 완료/예정/폐지 항목, 케이스 스터디 후보) |
+| [.claude/docs/roadmap.md](.claude/docs/roadmap.md) | 프로젝트 로드맵 (핵심 목표, 완료/예정/폐지 항목, 케이스 스터디 후보) — 세션 기록과 함께 **로컬 전용, git 제외** (2026-12-15, 공개 리포 전환) |
 
 ### 앱/패키지별 문서
 

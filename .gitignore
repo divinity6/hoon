@@ -42,6 +42,10 @@ pnpm-debug.log*
 .idea
 .vscode
 
+# 로컬 전용 작업 문서 (공개 리포에서 제외 — 세션 일지와 로드맵은 개인 맥락을 담고, 결정 이유는 커밋 본문과 decisions.md에 남긴다)
+.claude/docs/sessions/
+.claude/docs/roadmap.md
+
 # 대용량 원본 (GitHub 100MB 한도·clone 비대화 방지 — design-assets/README.md, samples/README.md)
 design-assets/portfolio-2025/portfolio_ref.pdf
 samples/timeline-recordings/*.json
